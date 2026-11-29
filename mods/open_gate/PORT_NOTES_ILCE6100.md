@@ -169,8 +169,18 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
 - **Tables the camera builds at run time:** the three `rt_t14` rows (`PA_RT_T14_M10/M16/M17`) live in
   `.bss` and are populated at boot; E0722 names the populator as `0x63cf0018` on ILCE-6400 2.00. In both
   the source and the target file the whole region is zero (part of a 0x4A126F-byte zero block that ends
-  exactly at the `.data` start), so file content cannot locate it. Tried and failed: Thumb-2 `MOVW`/`MOVT`
-  pairs building the address (none found); literal-pool words in the address range (all were ASCII text).
+  exactly at the `.data` start), so file content cannot locate it. E0722 (ILCE-6400 2.00) lists four
+  boot-filled tables called from `0x6379D500`: `rt_t10` (stride `0x30`), `rt_t14` (`0x78`), `rt_t18`
+  (`0x34`), `rt_t1c` (`0x12`); on the source build the `rt_t14` base is VA `0x64205E4C` (M10 - 10 x 0x78).
+  Tried and failed on the target, all offline:
+  1. Thumb-2 `MOVW`/`MOVT` pairs building an `rt_t14` address: none in the source code.
+  2. Literal-pool words in the `rt_t14` range: all were ASCII text, not pointers.
+  3. The one real reference found: source `.data` word at PA `0x045C63C8` holding `0x64205E4C`, inside a
+     mixed address table (code, `.data` and `.bss` pointers). Matching its 17 neighbours by pointer
+     difference: no target match. Matching only its six `.bss` neighbours: no target match, so the `.bss`
+     layout around these variables differs between the builds.
+  4. Code literals addressing that table word (or up to 0x40 below it): none, so code reaches it through a
+     base register and index, which needs data-flow analysis.
   Open: find this build's populator (Ghidra/`symbol_index` call-chain work, or emulating it in Unicorn and
   observing its writes). Their target values must come from that, never assumed equal to the source.
 
