@@ -15,6 +15,7 @@ records = [
   "E0259",
   "E0400-E0405",
   "E0407:a-three",
+  "E9106",
 ]
 
 [[entity]]
@@ -133,6 +134,20 @@ entities = ["proc.monitor-transport"]
 status = "verified-physical"
 text = "One query session was not published; the receipt was complete and cleanup verified."
 evidence = ["E0231"]
+
+[[claim]]
+id = "C14"
+entities = ["tool.native-debugger"]
+status = "verified-physical"
+text = "One read-only Senser onboarding run on an ILCE-6100 (FW 1.00, libusb-win32 bound for both 054C:0D12 and 054C:0336) wrote nothing to the camera and returned usb_extcmd.ko (14,808 B, SHA-256 901cc939...) and libusbcmd.so (15,996 B, SHA-256 9f2dd49d...); /etc/ld.so.preload is absent, the six /proc reads returned 0 bytes and libc was not found at /lib/libc.so.6 or /lib/libc.so."
+evidence = ["E9106"]
+
+[[claim]]
+id = "C15"
+entities = ["tool.native-debugger"]
+status = "verified-offline"
+text = "The ILCE-6100 usb_extcmd.ko normalizes to the verified ILCE-6400 2.00 baseline hash (exact SHA differs, metadata only) and its libusbcmd.so is byte-identical to the verified 6400 2.00 updater variant, so verify_camera_debugger_compatibility passes with an in-memory candidate spec. No ilce_6100 target is registered and no debugger is installed: the deploy paths do not gate on a spec's qualification level, and installing a persistent root USB server needs explicit owner approval."
+evidence = ["E9106"]
 
 [[hazard]]
 id = "H01"

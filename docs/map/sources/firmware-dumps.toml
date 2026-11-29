@@ -14,6 +14,7 @@ reviewed = "2026-11-26"
 records = [
   "E0707",
   "E9101",
+  "E9106",
   "E9201",
   "E9202",
   "E0414",
@@ -135,8 +136,8 @@ id = "F01"
 title = "Acquisition provenance and a6100 partition roles"
 state = "open"
 entities = ["source.a6100-dump", "proc.dump-integrity"]
-evidence = ["E0707"]
-next = "Record the a6100 fetch conditions (service or normal mode, camera uptime, mount state) and read /proc/mounts read-only on the ILCE-6100 so its partition roles stop being inferred from the a6400; neither set is a whole-device image."
+evidence = ["E0707", "E9106"]
+next = "Record the a6100 fetch conditions (service or normal mode, camera uptime, mount state) and read /proc/mounts read-only on the ILCE-6100 so its partition roles stop being inferred from the a6400; neither set is a whole-device image. E9106 shows the Senser FileControl read returns 0 bytes for /proc files, so /proc/partitions and /proc/mounts need another reader (the native debugger, which is not installed on this body)."
 
 [[frontier]]
 id = "F02"

@@ -4,7 +4,7 @@
 
 - **Scope:** Native root USB debugger, native volumes and file API, the existing monitor transport, SD diagnostic journal attempts, debugger v2 and the WinUSB control transport.
 - **Evidence span:** see record index; last reviewed 2026-11-22.
-- **Deep review:** 0 of 32 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 33 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -30,6 +30,8 @@ Current knowledge:
 
 - **C01** `PHYSICAL` The native root USB debugger validated on hardware over normal USB external commands without Senser/updater entry: A6400_USB_DEBUG_V1, uid/euid/gid 0, feature 0x23. ([E0090](../evidence/0090-native-usb-debugger-contract-and-prepared-upgrade.md), [E0092](../evidence/0092-native-root-usb-debugger-hardware-validation-and-touch-state.md))
 - **C02** `PHYSICAL` The first approved debugger bootstrap stopped on an original-driver mismatch before the later validated deployment. ([E0091](../evidence/0091-approved-debugger-bootstrap-original-driver-mismatch.md))
+- **C14** `PHYSICAL` One read-only Senser onboarding run on an ILCE-6100 (FW 1.00, libusb-win32 bound for both 054C:0D12 and 054C:0336) wrote nothing to the camera and returned usb_extcmd.ko (14,808 B, SHA-256 901cc939...) and libusbcmd.so (15,996 B, SHA-256 9f2dd49d...); /etc/ld.so.preload is absent, the six /proc reads returned 0 bytes and libc was not found at /lib/libc.so.6 or /lib/libc.so. ([E9106](../evidence/9106-a6100-senser-onboarding-and-debugger-compat.md))
+- **C15** `OFFLINE` The ILCE-6100 usb_extcmd.ko normalizes to the verified ILCE-6400 2.00 baseline hash (exact SHA differs, metadata only) and its libusbcmd.so is byte-identical to the verified 6400 2.00 updater variant, so verify_camera_debugger_compatibility passes with an in-memory candidate spec. No ilce_6100 target is registered and no debugger is installed: the deploy paths do not gate on a spec's qualification level, and installing a persistent root USB server needs explicit owner approval. ([E9106](../evidence/9106-a6100-senser-onboarding-and-debugger-compat.md))
 
 ### <a id="tool-debugger-v2"></a>USB debugger v2 and WinUSB control transport
 
@@ -72,7 +74,7 @@ Current knowledge:
 - **C12** `OFFLINE` The native monitor collector, a bounded passive on-camera collector, the preserve-before-ack fixed SD query and the prefix acknowledgement were built and checked offline; the bounded SD-journal collector was built offline before the physical attempt. ([E0228](../evidence/0228-native-monitor-collector-preparation.md), [E0229](../evidence/0229-bounded-passive-monitor-collector.md), [E0230](../evidence/0230-fixed-sd-query-and-preserve-before-ack.md), [E0233](../evidence/0233-preserved-output-prefix-acknowledgement.md), [E0235](../evidence/0235-bounded-sd-journal-collector-build.md))
 - **C13** `PHYSICAL` One query session was not published; the receipt was complete and cleanup verified. ([E0231](../evidence/0231-query-not-published-and-native-output-boundary.md))
 
-## Record index (32 files)
+## Record index (33 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -110,3 +112,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0405](../evidence/0405-option-a-offline-preflight.md) | 2026-11-12 | Option A offline pre-flight: mode-gate reference audit and the remaining B2/B3 unknowns |  |  |
 | [E0405](../evidence/0405ab-device-desc-builder-and-msos2-subset.md) | 2026-11-12 | Dynamic device-descriptor builder decode and MS OS 2.0 function subset (offline) |  |  |
 | [E0407](../evidence/0407a-three-target-save-restore.md) | 2026-11-12 | Three-target RAM save/restore verified in Mass Storage (no re-enumeration) |  |  |
+| [E9106](../evidence/9106-a6100-senser-onboarding-and-debugger-compat.md) | 2026-11-28 | ILCE-6100 read-only Senser onboarding run and native-debugger driver compatibility |  |  |

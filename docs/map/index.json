@@ -1274,7 +1274,9 @@
       "anchor": "native-debugger.md#tool-native-debugger",
       "active_claims": [
         "C01",
-        "C02"
+        "C02",
+        "C14",
+        "C15"
       ],
       "inactive_claims": []
     },
@@ -11426,6 +11428,28 @@
         "file": "9105-a6100-rcraw-aif-w2-and-fopd-gates.md"
       }
     ],
+    "E9106": [
+      {
+        "area": "firmware-dumps",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "9106-a6100-senser-onboarding-and-debugger-compat.md"
+      },
+      {
+        "area": "native-debugger",
+        "kind": "claim",
+        "id": "C14",
+        "file": "9106-a6100-senser-onboarding-and-debugger-compat.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "native-debugger",
+        "kind": "claim",
+        "id": "C15",
+        "file": "9106-a6100-senser-onboarding-and-debugger-compat.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9201": [
       {
         "area": "firmware-dumps",
@@ -13930,6 +13954,10 @@
     ],
     "9105-a6100-rcraw-aif-w2-and-fopd-gates.md": [
       "imaging-pipeline"
+    ],
+    "9106-a6100-senser-onboarding-and-debugger-compat.md": [
+      "firmware-dumps",
+      "native-debugger"
     ],
     "9201-a6700-camera-partition-capture-via-jiritsu.md": [
       "firmware-dumps"
