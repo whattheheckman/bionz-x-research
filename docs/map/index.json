@@ -182,7 +182,8 @@
         "C03",
         "C05",
         "C06",
-        "C07"
+        "C07",
+        "C12"
       ],
       "inactive_claims": []
     },
@@ -11460,6 +11461,21 @@
         "status": "verified-offline"
       }
     ],
+    "E9108": [
+      {
+        "area": "firmware-dumps",
+        "kind": "claim",
+        "id": "C12",
+        "file": "9108-a6100-senser-pull-port-files-and-build-mismatch.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "native-debugger",
+        "kind": "hazard",
+        "id": "H03",
+        "file": "9108-a6100-senser-pull-port-files-and-build-mismatch.md"
+      }
+    ],
     "E9201": [
       {
         "area": "firmware-dumps",
@@ -13971,6 +13987,10 @@
     ],
     "9107-a6100a-public-updater-qemu-boot-no-visible-display.md": [
       "qemu-a6400"
+    ],
+    "9108-a6100-senser-pull-port-files-and-build-mismatch.md": [
+      "firmware-dumps",
+      "native-debugger"
     ],
     "9201-a6700-camera-partition-capture-via-jiritsu.md": [
       "firmware-dumps"

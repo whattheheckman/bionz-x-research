@@ -4,7 +4,7 @@
 
 - **Scope:** Native root USB debugger, native volumes and file API, the existing monitor transport, SD diagnostic journal attempts, debugger v2 and the WinUSB control transport.
 - **Evidence span:** see record index; last reviewed 2026-11-22.
-- **Deep review:** 0 of 33 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 34 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -15,6 +15,7 @@ The evidence records are authoritative; follow the links before acting on a clai
 | --- | --- | --- | --- | --- |
 | <a id="h01"></a>H01 | PC Remote switching during diagnostic sessions | The camera self-rebooted twice around PC Remote transitions during the journal attempt. | Isolate mode transitions before staging collectors; keep each session bounded and verify /proc/uptime continuity afterwards. | [E0236](../evidence/0236-physical-journal-path-and-reboot-fault.md), [E0244](../evidence/0244-p0-idle-isolation-trial-1.md), [E0245](../evidence/0245-p0-idle-isolation-trials-1-3.md) |
 | <a id="h02"></a>H02 | Internal flash volume B: | Writes to /dev/nflasha23 could damage firmware state. | B: (/dev/nflasha23) is excluded from every write; do not infer volumes from drive letters. | [E0222](../evidence/0222-physical-sd-volume-device-association.md) |
+| <a id="h03"></a>H03 | Large Senser replies over libusb-win32 | On a Windows host with the camera bound to libusb-win32 (pyusb libusb0 backend), an 11 MB FileControl READ failed mid-transfer with 'A device attached to the system is not functioning'; small replies worked. | For multi-megabyte Senser transfers bind both camera IDs to WinUSB, remove any libusb-win32 package for them, and register the libusb 1.0 backend (libusb_package) before PMCA enumerates. | [E9108](../evidence/9108-a6100-senser-pull-port-files-and-build-mismatch.md) |
 
 ## Entities
 
@@ -74,7 +75,7 @@ Current knowledge:
 - **C12** `OFFLINE` The native monitor collector, a bounded passive on-camera collector, the preserve-before-ack fixed SD query and the prefix acknowledgement were built and checked offline; the bounded SD-journal collector was built offline before the physical attempt. ([E0228](../evidence/0228-native-monitor-collector-preparation.md), [E0229](../evidence/0229-bounded-passive-monitor-collector.md), [E0230](../evidence/0230-fixed-sd-query-and-preserve-before-ack.md), [E0233](../evidence/0233-preserved-output-prefix-acknowledgement.md), [E0235](../evidence/0235-bounded-sd-journal-collector-build.md))
 - **C13** `PHYSICAL` One query session was not published; the receipt was complete and cleanup verified. ([E0231](../evidence/0231-query-not-published-and-native-output-boundary.md))
 
-## Record index (33 files)
+## Record index (34 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -113,3 +114,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0405](../evidence/0405ab-device-desc-builder-and-msos2-subset.md) | 2026-11-12 | Dynamic device-descriptor builder decode and MS OS 2.0 function subset (offline) |  |  |
 | [E0407](../evidence/0407a-three-target-save-restore.md) | 2026-11-12 | Three-target RAM save/restore verified in Mass Storage (no re-enumeration) |  |  |
 | [E9106](../evidence/9106-a6100-senser-onboarding-and-debugger-compat.md) | 2026-11-28 | ILCE-6100 read-only Senser onboarding run and native-debugger driver compatibility |  |  |
+| [E9108](../evidence/9108-a6100-senser-pull-port-files-and-build-mismatch.md) | 2026-11-28 | Read-only Senser pull of the ILCE-6100 Open Gate port files; this body's build differs from the E9101 dump |  |  |

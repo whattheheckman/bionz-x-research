@@ -16,6 +16,7 @@ records = [
   "E0400-E0405",
   "E0407:a-three",
   "E9106",
+  "E9108",
 ]
 
 [[entity]]
@@ -162,3 +163,10 @@ title = "Internal flash volume B:"
 effect = "Writes to /dev/nflasha23 could damage firmware state."
 rule = "B: (/dev/nflasha23) is excluded from every write; do not infer volumes from drive letters."
 evidence = ["E0222"]
+
+[[hazard]]
+id = "H03"
+title = "Large Senser replies over libusb-win32"
+effect = "On a Windows host with the camera bound to libusb-win32 (pyusb libusb0 backend), an 11 MB FileControl READ failed mid-transfer with 'A device attached to the system is not functioning'; small replies worked."
+rule = "For multi-megabyte Senser transfers bind both camera IDs to WinUSB, remove any libusb-win32 package for them, and register the libusb 1.0 backend (libusb_package) before PMCA enumerates."
+evidence = ["E9108"]

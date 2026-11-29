@@ -15,6 +15,7 @@ records = [
   "E0707",
   "E9101",
   "E9106",
+  "E9108",
   "E9201",
   "E9202",
   "E0414",
@@ -130,6 +131,13 @@ entities = ["source.a6700-camera-dump"]
 status = "verified-offline"
 text = "The ILCE-6700 2.00 Linux 4.9.337 kernel boots on a new sony-a6700 QEMU machine built from the camera's device tree (EL3 hand-off, GIC-400, 2 MHz timer, five PL011, initrd ext2 root, real /sbin/init) then loads devno, dma330, crypt-emmc and emmc.ko; with stub contracts for the crypt-emmc OTP window, engine status and data window, an SDHCI at 0xF10D6000 and a replayed eMMC hand-off the eMMC is detected (4096 MiB) and the boot stops at 'partition table invalid' because the emulated eMMC has no Sony partition table. The image's EL3 code passes the device tree at RAM_BASE+0x2000. No UI, USB or TCP debugger exists for this body."
 evidence = ["E9202"]
+
+[[claim]]
+id = "C12"
+entities = ["source.a6100-dump"]
+status = "verified-physical"
+text = "A second ILCE-6100 reporting FW 1.00 runs a different build from the E0707/E9101 dump: its av-cam.bin (16,674,456 B, SHA-256 865f104d...) and viewUnified2.so (11,535,120 B, 6fc9461a...) differ from the dump's (16,803,048 B 58b2118d..., 11,535,076 B 7bb0f245...). The files were pulled read-only over Senser FileControl with no camera writes; A6100 addresses derived from the dump must be re-checked per body."
+evidence = ["E9108"]
 
 [[frontier]]
 id = "F01"

@@ -4,7 +4,7 @@
 
 - **Scope:** The local ILCE-6100 and ILCE-6400 partition sets, their integrity against stored manifests, the build identity each set carries, and which partitions are byte-identical across the two bodies.
 - **Evidence span:** see record index; last reviewed 2026-11-26.
-- **Deep review:** 1 of 9 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 1 of 10 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -47,6 +47,7 @@ Current knowledge:
 - **C05** `OFFLINE` The two sets share one 18-partition size map (1,360,986,112 bytes each; the a6100 adds a 65,536-byte nflasha_head), and exactly three partitions are byte-identical: nflasha16 (146,800,640 bytes, all zero), nflasha23 (2,097,152 bytes) and nflashaB1 (4,194,304 bytes, all zero). The other 15 differ, including nflasha1, nflasha5, nflasha7 and nflasha15. ([E0707](../evidence/0707-firmware-dump-sets-a6100-a6400.md))
 - **C06** `OFFLINE` Observed formats in the a6100 set: FAT12 on nflasha1/2/3/6/10/12/13/18, FAT16 on nflasha11/17, ext2 on nflasha7 (1,216 inodes, 4,844 blocks) and nflasha15 (52,832 inodes, 211,164 blocks), WBI1 on nflasha5, an EXBL container on nflashaB0, an undecoded `CMMe` header on nflasha4, and all-zero nflasha16 and nflashaB1. nflasha7 carries 25 root names including version.txt; the a6100 adds tmp_ipsec to the a6400 set. ([E0707](../evidence/0707-firmware-dump-sets-a6100-a6400.md))
 - **C07** `INFERENCE` The shared nflasha23 bytes show the same 2 MiB partition content on both bodies, which is consistent with but does not attest the ILCE-6400A MSC LUN 1 backing that E0674 left unattested. ([E0707](../evidence/0707-firmware-dump-sets-a6100-a6400.md))
+- **C12** `PHYSICAL` A second ILCE-6100 reporting FW 1.00 runs a different build from the E0707/E9101 dump: its av-cam.bin (16,674,456 B, SHA-256 865f104d...) and viewUnified2.so (11,535,120 B, 6fc9461a...) differ from the dump's (16,803,048 B 58b2118d..., 11,535,076 B 7bb0f245...). The files were pulled read-only over Senser FileControl with no camera writes; A6100 addresses derived from the dump must be re-checked per body. ([E9108](../evidence/9108-a6100-senser-pull-port-files-and-build-mismatch.md))
 
 ### <a id="source-a6400-dump"></a>ILCE-6400 read-only partition set
 
@@ -93,7 +94,7 @@ Current knowledge:
 - **C05** `OFFLINE` The two sets share one 18-partition size map (1,360,986,112 bytes each; the a6100 adds a 65,536-byte nflasha_head), and exactly three partitions are byte-identical: nflasha16 (146,800,640 bytes, all zero), nflasha23 (2,097,152 bytes) and nflashaB1 (4,194,304 bytes, all zero). The other 15 differ, including nflasha1, nflasha5, nflasha7 and nflasha15. ([E0707](../evidence/0707-firmware-dump-sets-a6100-a6400.md))
 - **C08** `PHYSICAL` Ten ILCE-6700 partitions that the 2.00 update does not carry (nflasha1, 2, 4, 6, 10, 11, 12, 13, 18, 22; 547,291,136 bytes) were read from the running camera with per-chunk SHA-1 agreement; nine are FAT and nflasha4 has no filesystem signature. The first 2 MiB of live nflasha7 equal the update image byte for byte. nflasha23 was deliberately not read, there is a single pass, and mounted partitions are live snapshots. ([E9201](../evidence/9201-a6700-camera-partition-capture-via-jiritsu.md))
 
-## Record index (9 files)
+## Record index (10 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -106,5 +107,6 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0707](../evidence/0707-firmware-dump-sets-a6100-a6400.md) | 2026-11-26 | ILCE-6100 and ILCE-6400 firmware dump sets: integrity, identity and cross-body partitions | yes |  |
 | [E9101](../evidence/9101-a6100-picture-profile-gate.md) | 2026-11-21 | Where Picture Profile is gated on an ILCE-6100 (a6100), and the opt-in unlock |  | Date:** 2026-11-21 (supersedes the same-day first pass, see §8) / confirmation in this record, and it also corrects the first pass's assumption that the |
 | [E9106](../evidence/9106-a6100-senser-onboarding-and-debugger-compat.md) | 2026-11-28 | ILCE-6100 read-only Senser onboarding run and native-debugger driver compatibility |  |  |
+| [E9108](../evidence/9108-a6100-senser-pull-port-files-and-build-mismatch.md) | 2026-11-28 | Read-only Senser pull of the ILCE-6100 Open Gate port files; this body's build differs from the E9101 dump |  |  |
 | [E9201](../evidence/9201-a6700-camera-partition-capture-via-jiritsu.md) | 2026-11-27 | ILCE-6700 live partition capture through Jiritsu (10 partitions absent from the update) |  | Correction to E9200.** `partinf.conf` names 16 partitions with a non-zero size, not 13. |
 | [E9202](../evidence/9202-a6700-qemu-first-boot.md) | 2026-11-27 | ILCE-6700 kernel first boot on a new `sony-a6700` QEMU machine |  | cryptEmmc_setKeyCovertly` aborts. Correction (see 4b): the abort was a data read of the unmapped |
