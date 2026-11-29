@@ -89,6 +89,7 @@ records = [
   "E0749",
   "E0750",
   "E0744",
+  "E9107",
 ]
 
 [[entity]]
@@ -343,6 +344,13 @@ entities = ["qemu.board"]
 status = "verified-offline"
 text = "A contributor port adds a separate sony-a6000 machine for the ILCE-6000 (CXD90014, firmware 3.21) to the QEMU 11.1.3 tree. It boots only from the contributor's own NAND dump and matched the source QEMU 10.1.0 build screen for screen; it makes no CXD90045 claim, and its shared-model changes are opt-in properties whose defaults keep the a6400 behaviour."
 evidence = ["doc:external-a6000-emulator/README.md"]
+
+[[claim]]
+id = "C26"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "Sony's public ILCE-6100A 1.01 updater builds QEMU inputs through qemu_packaged_inputs.py without changes and boots sony-a6100 to entry_main, DMP_2D_Initialize : 0 and BusyBox ash. VPH ch53 flips between the OSD A/B bases 0x23a80000 and 0x23b16000 while ch51 stays off ('YUV layer still off'), and the user saw no display output in the rear panel. This is the 8.2.7.6 sibling build, not the ILCE-6100 FW 1.00 build."
+evidence = ["E9107"]
 
 [[frontier]]
 id = "F01"

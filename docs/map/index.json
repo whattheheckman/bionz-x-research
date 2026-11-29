@@ -1431,7 +1431,8 @@
         "C21",
         "C22",
         "C23",
-        "C25"
+        "C25",
+        "C26"
       ],
       "inactive_claims": []
     },
@@ -11450,6 +11451,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9107": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C26",
+        "file": "9107-a6100a-public-updater-qemu-boot-no-visible-display.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9201": [
       {
         "area": "firmware-dumps",
@@ -13958,6 +13968,9 @@
     "9106-a6100-senser-onboarding-and-debugger-compat.md": [
       "firmware-dumps",
       "native-debugger"
+    ],
+    "9107-a6100a-public-updater-qemu-boot-no-visible-display.md": [
+      "qemu-a6400"
     ],
     "9201-a6700-camera-partition-capture-via-jiritsu.md": [
       "firmware-dumps"
