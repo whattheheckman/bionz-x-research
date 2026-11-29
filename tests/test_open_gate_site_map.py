@@ -1,4 +1,5 @@
 """Offline tests for the fail-closed Open Gate site mapper (constructed bytes only)."""
+import struct
 import unittest
 
 from tools.research import open_gate_site_map as sm
@@ -31,6 +32,51 @@ class TestOpenGateSiteMap(unittest.TestCase):
         result = sm.map_site(src, dst, 128)
         self.assertEqual(result["state"], "AMBIGUOUS")
         self.assertNotIn("target_offset", result)
+
+    def _rows(self, pointer_base, count=8):
+        rows = b""
+        for i in range(count):
+            rows += struct.pack("<I", pointer_base + i * 0x14) + bytes([i, 0x41, 0x40, i ^ 0x5A]) * 4
+        return rows
+
+    def test_pointer_masked_match_when_pointers_moved(self):
+        pr = sm.pointer_range("avcam", 0x1000000)
+        src = b"\x00" * 64 + self._rows(0x645A6B40) + b"\x00" * 64
+        dst = b"\xEE" * 200 + self._rows(0x64582A48) + b"\xEE" * 200
+        site = 64 + 0x14 * 3 + 6  # a value byte inside row 3
+        exact = sm.map_site(src, dst, site)
+        self.assertEqual(exact["state"], "ABSENT")
+        result = sm.map_site(src, dst, site, pr)
+        self.assertEqual(result["state"], "UNIQUE")
+        self.assertEqual(result["method"], "pointer_masked")
+        self.assertEqual(result["target_offset"], 200 + 0x14 * 3 + 6)
+        self.assertGreater(result["masked_words"], 0)
+
+    def test_masked_window_never_splits_a_pointer(self):
+        # A site 14 bytes into a 20-byte row: a halfword-aligned window would start inside the
+        # row's pointer word and keep two pointer bytes unmasked (the reglist case).
+        pr = sm.pointer_range("avcam", 0x1000000)
+        src = b"\x00" * 64 + self._rows(0x645A6B40) + b"\x00" * 64
+        dst = b"\xEE" * 200 + self._rows(0x64582A48) + b"\xEE" * 200
+        site = 64 + 0x14 * 4 + 14
+        result = sm.map_site(src, dst, site, pr)
+        self.assertEqual(result["state"], "UNIQUE")
+        self.assertEqual(result["target_offset"], 200 + 0x14 * 4 + 14)
+
+    def test_site_inside_a_masked_word_is_flagged(self):
+        pr = sm.pointer_range("avcam", 0x1000000)
+        src = b"\x00" * 64 + self._rows(0x645A6B40) + b"\x00" * 64
+        dst = b"\xEE" * 200 + self._rows(0x64582A48) + b"\xEE" * 200
+        site = 64 + 0x14 * 3  # the pointer word of row 3
+        result = sm.map_site(src, dst, site, pr)
+        self.assertEqual(result["state"], "UNIQUE_SITE_MASKED")
+
+    def test_ambiguous_exact_is_not_loosened(self):
+        pr = sm.pointer_range("avcam", 0x1000000)
+        src = b"\x00" * 64 + b"\x11\x22\x33\x44" * 128
+        result = sm.map_site(src, src + src, 128, pr)
+        self.assertEqual(result["state"], "AMBIGUOUS")
+        self.assertEqual(result["method"], "exact")
 
     def test_missing_content_is_absent(self):
         src = bytes(range(256))
