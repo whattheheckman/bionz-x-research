@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="824" viewBox="0 0 920 824" role="img" aria-label="av-cam.bin deep-analysis progress: 39.61%">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<rect width="920" height="824" fill="#0d1117"/>
+<rect x="24" y="24" width="872" height="84" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="56" fill="#f0f6fc" font-size="20" font-weight="700">ILCE-6400 av-cam.bin Deep-Analysis Progress</text>
+<text x="44" y="82" fill="#8b949e" font-size="12" class="mono">ORIL v4 @ 0x635c6000  |  sha256 90d515cfec8b...  |  10 parallel shards</text>
+<text x="876" y="66" text-anchor="end" fill="#39c5cf" font-size="28" font-weight="700" class="mono">39.61%</text>
+<text x="876" y="86" text-anchor="end" fill="#8b949e" font-size="11">OVERALL MATURITY</text>
+<rect x="24" y="124" width="872" height="186" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="150" fill="#f0f6fc" font-size="14" font-weight="600">Weighted KPI Metrics</text>
+<text x="876" y="149" text-anchor="end" fill="#8b949e" font-size="11">UNMAPPED (0)</text>
+<rect x="790" y="140" width="10" height="10" rx="2" fill="#30363d"/>
+<text x="778" y="149" text-anchor="end" fill="#8b949e" font-size="11">LOCATED (0.25)</text>
+<rect x="680" y="140" width="10" height="10" rx="2" fill="#d29922"/>
+<text x="668" y="149" text-anchor="end" fill="#8b949e" font-size="11">DECOMPILED (0.6)</text>
+<rect x="558" y="140" width="10" height="10" rx="2" fill="#58a6ff"/>
+<text x="546" y="149" text-anchor="end" fill="#8b949e" font-size="11">SPEC_READY (1.0)</text>
+<rect x="436" y="140" width="10" height="10" rx="2" fill="#3fb950"/>
+<text x="44" y="183" fill="#c9d1d9" font-size="12" font-weight="600">ORIL ABI &amp; Boot</text>
+<text x="209" y="183" fill="#8b949e" font-size="11" class="mono">w=15%</text>
+<rect x="269" y="173" width="430" height="12" rx="4" fill="#21262d"/>
+<rect x="269.0" y="173" width="404.7" height="12" rx="2" fill="#3fb950"/>
+<rect x="673.7" y="173" width="25.3" height="12" rx="2" fill="#58a6ff"/>
+<text x="876" y="183" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 97.65%  (n=17)</text>
+<text x="44" y="209" fill="#c9d1d9" font-size="12" font-weight="600">av_command_table</text>
+<text x="209" y="209" fill="#8b949e" font-size="11" class="mono">w=20%</text>
+<rect x="269" y="199" width="430" height="12" rx="4" fill="#21262d"/>
+<rect x="269.0" y="199" width="350.0" height="12" rx="2" fill="#3fb950"/>
+<rect x="619.0" y="199" width="3.0" height="12" rx="2" fill="#58a6ff"/>
+<rect x="622.1" y="199" width="76.9" height="12" rx="2" fill="#d29922"/>
+<text x="876" y="209" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 86.30%  (n=285)</text>
+<text x="44" y="235" fill="#c9d1d9" font-size="12" font-weight="600">[TAG] Subsystems</text>
+<text x="209" y="235" fill="#8b949e" font-size="11" class="mono">w=15%</text>
+<rect x="269" y="225" width="430" height="12" rx="4" fill="#21262d"/>
+<rect x="269.0" y="225" width="1.7" height="12" rx="2" fill="#3fb950"/>
+<rect x="270.7" y="225" width="235.1" height="12" rx="2" fill="#58a6ff"/>
+<rect x="505.8" y="225" width="177.6" height="12" rx="2" fill="#d29922"/>
+<text x="876" y="235" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 43.54%  (n=748)</text>
+<text x="44" y="261" fill="#c9d1d9" font-size="12" font-weight="600">Candidate Functions</text>
+<text x="209" y="261" fill="#8b949e" font-size="11" class="mono">w=30%</text>
+<rect x="269" y="251" width="430" height="12" rx="4" fill="#21262d"/>
+<rect x="269.0" y="251" width="2.3" height="12" rx="2" fill="#3fb950"/>
+<rect x="271.3" y="251" width="3.2" height="12" rx="2" fill="#58a6ff"/>
+<rect x="274.6" y="251" width="1.0" height="12" rx="2" fill="#d29922"/>
+<text x="876" y="261" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  1.05%  (n=58,144)</text>
+<text x="44" y="287" fill="#c9d1d9" font-size="12" font-weight="600">MMIO 4 KiB Pages</text>
+<text x="209" y="287" fill="#8b949e" font-size="11" class="mono">w=20%</text>
+<rect x="269" y="277" width="430" height="12" rx="4" fill="#21262d"/>
+<rect x="269.0" y="277" width="2.5" height="12" rx="2" fill="#58a6ff"/>
+<rect x="271.5" y="277" width="67.7" height="12" rx="2" fill="#d29922"/>
+<text x="876" y="287" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  4.28%  (n=1,220)</text>
+<rect x="24" y="326" width="872" height="428" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="352" fill="#f0f6fc" font-size="14" font-weight="600">Domain Shards (10 Parallel Workstreams)</text>
+<text x="44" y="376" fill="#8b949e" font-size="11">DOMAIN</text>
+<text x="314" y="376" fill="#8b949e" font-size="11">STAGE</text>
+<text x="384" y="376" fill="#8b949e" font-size="11">PROGRESS</text>
+<text x="664" y="376" fill="#8b949e" font-size="11">FUNCS / ITEMS</text>
+<text x="876" y="376" text-anchor="end" fill="#8b949e" font-size="11">MATURITY</text>
+<text x="44" y="405" fill="#c9d1d9" font-size="12">1A  ORIL boot, RTOS kernel and ...</text>
+<text x="314" y="405" fill="#8b949e" font-size="11" class="mono">P1/M1</text>
+<rect x="384" y="395" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="395" width="10.8" height="12" rx="2" fill="#3fb950"/>
+<rect x="394.8" y="395" width="1.4" height="12" rx="2" fill="#58a6ff"/>
+<rect x="396.2" y="395" width="37.9" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="405" fill="#8b949e" font-size="11" class="mono">226 fn / 143 it</text>
+<text x="876" y="405" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  8.46%</text>
+<text x="44" y="439" fill="#c9d1d9" font-size="12">1B  Linux-LIRO boundary, UIPC/A...</text>
+<text x="314" y="439" fill="#8b949e" font-size="11" class="mono">P1/M1</text>
+<rect x="384" y="429" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="429" width="112.8" height="12" rx="2" fill="#3fb950"/>
+<rect x="496.8" y="429" width="1.5" height="12" rx="2" fill="#58a6ff"/>
+<rect x="498.3" y="429" width="30.2" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="439" fill="#8b949e" font-size="11" class="mono">218 fn / 296 it</text>
+<text x="876" y="439" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 48.50%</text>
+<text x="44" y="473" fill="#c9d1d9" font-size="12">1C  DMM memory map, cache and D...</text>
+<text x="314" y="473" fill="#8b949e" font-size="11" class="mono">P1/M1</text>
+<rect x="384" y="463" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="463" width="1.0" height="12" rx="2" fill="#3fb950"/>
+<rect x="385.0" y="463" width="3.9" height="12" rx="2" fill="#58a6ff"/>
+<rect x="388.9" y="463" width="3.9" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="473" fill="#8b949e" font-size="11" class="mono">336 fn / 297 it</text>
+<text x="876" y="473" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  1.50%</text>
+<text x="44" y="507" fill="#c9d1d9" font-size="12">2A  Mode sequencer, camera stat...</text>
+<text x="314" y="507" fill="#8b949e" font-size="11" class="mono">P2/M3</text>
+<rect x="384" y="497" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="497" width="33.3" height="12" rx="2" fill="#58a6ff"/>
+<rect x="417.3" y="497" width="88.9" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="507" fill="#8b949e" font-size="11" class="mono">20 fn / 25 it</text>
+<text x="876" y="507" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 16.89%</text>
+<text x="44" y="541" fill="#c9d1d9" font-size="12">2B  IMX284 sensor, readout timi...</text>
+<text x="314" y="541" fill="#8b949e" font-size="11" class="mono">P2/M3</text>
+<rect x="384" y="531" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="531" width="2.2" height="12" rx="2" fill="#58a6ff"/>
+<rect x="386.2" y="531" width="61.9" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="541" fill="#8b949e" font-size="11" class="mono">167 fn / 59 it</text>
+<text x="876" y="541" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  6.73%</text>
+<text x="44" y="575" fill="#c9d1d9" font-size="12">2C  ISP, imaging pipeline and A...</text>
+<text x="314" y="575" fill="#8b949e" font-size="11" class="mono">P2/M3</text>
+<rect x="384" y="565" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="565" width="20.2" height="12" rx="2" fill="#58a6ff"/>
+<rect x="404.2" y="565" width="38.1" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="575" fill="#8b949e" font-size="11" class="mono">156 fn / 54 it</text>
+<text x="876" y="575" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  8.67%</text>
+<text x="44" y="609" fill="#c9d1d9" font-size="12">2D  Still/video encoders, RAW d...</text>
+<text x="314" y="609" fill="#8b949e" font-size="11" class="mono">P2/M4</text>
+<rect x="384" y="599" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="599" width="2.1" height="12" rx="2" fill="#58a6ff"/>
+<rect x="386.1" y="599" width="74.8" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="609" fill="#8b949e" font-size="11" class="mono">95 fn / 22 it</text>
+<text x="876" y="609" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  7.99%</text>
+<text x="44" y="643" fill="#c9d1d9" font-size="12">2E  Display, EVF/LCD, HDMI, CEC...</text>
+<text x="314" y="643" fill="#8b949e" font-size="11" class="mono">P2/M3</text>
+<rect x="384" y="633" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="633" width="2.7" height="12" rx="2" fill="#3fb950"/>
+<rect x="386.7" y="633" width="16.3" height="12" rx="2" fill="#58a6ff"/>
+<rect x="403.0" y="633" width="100.5" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="643" fill="#8b949e" font-size="11" class="mono">50 fn / 42 it</text>
+<text x="876" y="643" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono"> 15.05%</text>
+<text x="44" y="677" fill="#c9d1d9" font-size="12">2F  Peripherals, sub-micro, E-m...</text>
+<text x="314" y="677" fill="#8b949e" font-size="11" class="mono">P2/M4</text>
+<rect x="384" y="667" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="667" width="14.8" height="12" rx="2" fill="#58a6ff"/>
+<rect x="398.8" y="667" width="53.3" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="677" fill="#8b949e" font-size="11" class="mono">94 fn / 75 it</text>
+<text x="876" y="677" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  8.88%</text>
+<text x="44" y="711" fill="#c9d1d9" font-size="12">9R  Residue: unclassified tags,...</text>
+<text x="314" y="711" fill="#8b949e" font-size="11" class="mono">P2/none</text>
+<rect x="384" y="701" width="250" height="12" rx="4" fill="#21262d"/>
+<rect x="384.0" y="701" width="1.4" height="12" rx="2" fill="#3fb950"/>
+<rect x="385.4" y="701" width="3.5" height="12" rx="2" fill="#58a6ff"/>
+<rect x="388.8" y="701" width="1.5" height="12" rx="2" fill="#d29922"/>
+<text x="664" y="711" fill="#8b949e" font-size="11" class="mono">56,782 fn / 1,257 it</text>
+<text x="876" y="711" text-anchor="end" fill="#f0f6fc" font-size="12" class="mono">  1.52%</text>
+<text x="24" y="782" fill="#8b949e" font-size="11">Generated by tools/research/render_avcam_status.py from docs/avcam-map/shards/ (formula: 0.15*ABI + 0.20*CMD + 0.15*TAG + 0.30*FUNC + 0.20*MMIO)</text>
+</svg>
