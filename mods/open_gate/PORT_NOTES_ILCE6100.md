@@ -1,8 +1,9 @@
 # Port notes: Open Gate 3:2 (`mods/open_gate`) → ILCE-6100 FW 1.00
 
-**Status: in progress, not buildable for this body yet.** 95 of 98 address sites are located on the
-target with matching stock bytes; the three `rt_t14` rows (section 3) are still open, and there is no
-`ilce_6100` build target, Unicorn run or QEMU run yet. Nothing here has run on a camera.
+**Status: in progress, not buildable for this body yet.** All 98 address sites are located on the
+target: 95 with stock bytes equal to the source, and the three runtime `rt_t14` rows through their boot
+caller's GOT loads (section 3). There is no `ilce_6100` build target, Unicorn run or QEMU run yet.
+Nothing here has run on a camera.
 
 ## 1. Identity
 
@@ -58,7 +59,7 @@ FE6/FE9/rcv_desc `-0x14F18`, register list `-0x23BA8`, `libmpr.so` profile table
 | `PA_BUF_BNE` | `0x03CB445A` | `0x03C9D2A0` | `12d108e0` (= source) | see `open_gate.c` | site mapper, exact, 16-byte window |
 | `PA_T10_NTSC` | `0x03E282AC` | `0x03E13574` | `94020000` (= source) | see `open_gate.c` | site mapper, exact, 16-byte window |
 | `PA_T10_PAL` | `0x03E28474` | `0x03E1373C` | `94020000` (= source) | see `open_gate.c` | site mapper, exact, 16-byte window |
-| `PA_RT_T14_M10` | `0x042062FC` | **not resolved** | runtime `.bss` (zero in the file) | rt_t14 writes | open: populated at boot (E0722); see section 3 |
+| `PA_RT_T14_M10` | `0x042062FC` | `0x041E4FA0` | runtime `.bss` (zero in the file; checked at run time by `valid_t10_hv`) | rt_t14 writes | GOT loads of the boot caller (section 3); `rt_t14` base `0x641E4AF0` + row x `0x78` |
 | `PA_REGLIST_R1_AL` | `0x04550F6E` | `0x0452D3C6` | `41414000` (= source) | REGLIST sites | site mapper, pointer_masked, 20-byte window, 1 masked word(s) |
 | `PA_REGLIST_R10_AL` | `0x04551022` | `0x0452D47A` | `8a566a00` (= source) | REGLIST sites | site mapper, pointer_masked, 20-byte window, 1 masked word(s) |
 | `PA_REGLIST_R11_AL` | `0x04551036` | `0x0452D48E` | `02010000` (= source) | REGLIST sites | site mapper, pointer_masked, 20-byte window, 1 masked word(s) |
@@ -73,8 +74,8 @@ FE6/FE9/rcv_desc `-0x14F18`, register list `-0x23BA8`, `libmpr.so` profile table
 | `PA_T17_NTSC` | `0x03E28354` | `0x03E1361C` | `3b030000` (= source) | see `open_gate.c` | site mapper, exact, 64-byte window |
 | `PA_T16_PAL` | `0x03E28504` | `0x03E137CC` | `5e030000` (= source) | see `open_gate.c` | site mapper, exact, 16-byte window |
 | `PA_T17_PAL` | `0x03E2851C` | `0x03E137E4` | `3b030000` (= source) | see `open_gate.c` | site mapper, exact, 64-byte window |
-| `PA_RT_T14_M16` | `0x042065CC` | **not resolved** | runtime `.bss` (zero in the file) | rt_t14 writes | open: populated at boot (E0722); see section 3 |
-| `PA_RT_T14_M17` | `0x04206644` | **not resolved** | runtime `.bss` (zero in the file) | rt_t14 writes | open: populated at boot (E0722); see section 3 |
+| `PA_RT_T14_M16` | `0x042065CC` | `0x041E5270` | runtime `.bss` (zero in the file; checked at run time by `valid_t10_hv`) | rt_t14 writes | GOT loads of the boot caller (section 3); `rt_t14` base `0x641E4AF0` + row x `0x78` |
+| `PA_RT_T14_M17` | `0x04206644` | `0x041E52E8` | runtime `.bss` (zero in the file; checked at run time by `valid_t10_hv`) | rt_t14 writes | GOT loads of the boot caller (section 3); `rt_t14` base `0x641E4AF0` + row x `0x78` |
 | `PA_SELE_CRASH` | `0x03909BA8` | `0x038F8C68` | `3f603368` (= source) | SENSOR_4K/HD_SITES | site mapper, exact, 16-byte window |
 | `PA_DMM_0` | `0x03DF4584` | `0x03DDF614` | `80020000` (= source) | AVCAM_4K/HD_U32_SITES | site mapper, exact, 16-byte window |
 | `PA_DMM_1` | `0x03DF462C` | `0x03DDF6BC` | `80020000` (= source) | AVCAM_4K/HD_U32_SITES | spacing: DMM_0 + 0xA8; 0xA8-byte block byte-identical (three identical blocks side by side) |
@@ -161,7 +162,7 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
 
 ## 3. What was run offline
 
-- **Site mapping:** as above. 91 sites by the mapper, 4 by hand, 3 open.
+- **Site mapping:** as above. 91 sites by the mapper, 4 by hand, 3 through the boot caller's GOT loads.
 - **Unicorn:** not run for this body. There is no `ilce_6100` target in `mods/open_gate/build_wsl.sh`
   (it accepts `ilce_6400|ilce_6400a`) and no A6100 case in `tests/test_open_gate_32_mod.py`.
 - **QEMU:** not run. `sony-a6100` needs raw partition images of this build, which do not exist (E9108).
@@ -181,8 +182,22 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
      layout around these variables differs between the builds.
   4. Code literals addressing that table word (or up to 0x40 below it): none, so code reaches it through a
      base register and index, which needs data-flow analysis.
-  Open: find this build's populator (Ghidra/`symbol_index` call-chain work, or emulating it in Unicorn and
-  observing its writes). Their target values must come from that, never assumed equal to the source.
+  **Resolved with headless Ghidra 12.2** (raw import at `0x635C6000`, Thumb, aggressive instruction
+  finder; `tools/research/ghidra/AvcamPre.java` and `XrefReport.java`; receipts in
+  `artifacts/analysis/ghidra-rt-t14-1/`, inputs hashed before import). Of 12 references into the table
+  area on the source, function `0x6379F334` loads all three table addresses. It is position-independent:
+  `r5` = literal + PC is a GOT base, and each table address is `ldr r3, [r5, r3]` with a literal slot
+  offset, which is why no literal held a table address. `python -m tools.research.open_gate_rt_table_follow`
+  emulates those loads on the source (self-check: `rt_t14` slot `0x645C63C8` -> `0x64205E4C`, `rt_t18`
+  `0x64206734`, `rt_t10` `0x64205ABC`), finds the same caller on the target with only `bl` displacements and
+  PC-relative `ldr` offsets wildcarded (one match, `0x6378F4B4`), and repeats the emulation there:
+  `rt_t14` `0x641E4AF0`, `rt_t18` `0x641E53D8`, `rt_t10` `0x641E4760`. All three moved by the same
+  `-0x2135C` and keep the source's distances (`+0x390`, `+0x8E8`). Rows M10/M16/M17 use the source stride
+  `0x78`; all three target rows are zero in the file and below the target `.data` start.
+  Runtime values: the mod does not compare these rows with fixed bytes. It reads h/v at `+0x08/+0x0C` and
+  `+0x68/+0x6C`, accepts all-zero (not yet populated) or pairs that pass `valid_t10_hv`, and otherwise
+  fails closed. Whether this body's boot-time values pass is not checked (they come from the T10 tables,
+  which map with equal bytes).
 
 ## 4. Differences from the source design
 
@@ -198,7 +213,7 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
 
 ## 5. What is not checked
 
-- `rt_t14` target addresses and their runtime stock values.
+- `rt_t14`: that the row stride and per-mode index are unchanged (inferred from the unchanged table distances), and this body's boot-time values.
 - Unicorn execution of the mod's code paths against these files; a build of the mod for this body.
 - That each located site has the same meaning (beyond equal stock bytes and, for the register list,
   equal descriptors).
