@@ -1165,7 +1165,8 @@
         "C09",
         "C10",
         "C17",
-        "C18"
+        "C18",
+        "C19"
       ],
       "inactive_claims": []
     },
@@ -1258,7 +1259,8 @@
       ],
       "anchor": "mods.md#mod-open-gate-32",
       "active_claims": [
-        "C18"
+        "C18",
+        "C20"
       ],
       "inactive_claims": []
     },
@@ -11470,10 +11472,26 @@
         "status": "verified-physical"
       },
       {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C20",
+        "file": "9108-a6100-senser-pull-port-files-and-build-mismatch.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "native-debugger",
         "kind": "hazard",
         "id": "H03",
         "file": "9108-a6100-senser-pull-port-files-and-build-mismatch.md"
+      }
+    ],
+    "E9109": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C19",
+        "file": "9109-a6100-mod-loader-layout-recheck-second-body.md",
+        "status": "verified-offline"
       }
     ],
     "E9201": [
@@ -13991,6 +14009,9 @@
     "9108-a6100-senser-pull-port-files-and-build-mismatch.md": [
       "firmware-dumps",
       "native-debugger"
+    ],
+    "9109-a6100-mod-loader-layout-recheck-second-body.md": [
+      "mods"
     ],
     "9201-a6700-camera-partition-capture-via-jiritsu.md": [
       "firmware-dumps"

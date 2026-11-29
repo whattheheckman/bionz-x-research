@@ -86,6 +86,18 @@ class TestA6100SenserPull(unittest.TestCase):
 
     def test_refuses_without_confirmation_flag(self):
         self.assertEqual(pull.main([]), 2)
+        self.assertEqual(pull.main(["--set", "loader"]), 2)
+
+    def test_loader_set_is_fixed_and_starts_with_the_control_file(self):
+        self.assertEqual(pull.PULL_SETS["port"], pull.PULL_PATHS)
+        self.assertEqual(pull.LOADER_PATHS,
+                         ("/usr/kmod/usb_extcmd.ko", "/usr/lib/libtestcmd.so", "/usr/bin/im.elf"))
+        files = {p: p.encode() for p in pull.LOADER_PATHS}
+        cam = FakeCamera(files)
+        report = pull.collect(pull.ReadOnlyCamera(cam), WORK, pull.LOADER_PATHS)
+        self.assertEqual(cam.reads, list(pull.LOADER_PATHS))
+        self.assertEqual(cam.writes, [])
+        self.assertTrue(all(r["state"] == "pulled" for r in report["results"]))
 
 
 if __name__ == "__main__":

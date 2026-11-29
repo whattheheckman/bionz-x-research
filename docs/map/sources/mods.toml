@@ -13,6 +13,7 @@ records = [
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
+  "E9109",
   "0680-photonbin-6mp-and-mlv2-nested-submenus.md",
   "0681-ilce-6400a-standalone-sd-boot-and-exfat-reader.md",
   "E0688",
@@ -201,6 +202,20 @@ entities = ["mod.open-gate-32", "mod.loader-v2"]
 status = "verified-offline"
 text = "OpenGate32.mod (9,788 B) and OpenGateSensor.mod (6,672 B) SMOD v2 + SMNU nested-submenu builds for ILCE-6400 (2.00 captured) and ILCE-6400A (1.01) expose three Sensor Gate tiers -- (0) 5.1K True 4K default keeping unbinned IMX284 Mode 16/17 (5064x3376 17.1 MP @ 24p/25p, stock FE <= 3445) & Mode 15 (4140x2760 11.4 MP @ 30p) supersampled into 3240x2160, (1) 6K Reg01 Full flipping col 11 reg 0x0001 0x41 -> 0x40 + dy=+624 (6000x4000) + S-Ele 0x603F -> 0xBF00 crash guard, and (2) Full-FOV 2K Mode 10 (0x44, 1996x1332 1.00x FOV) -- synchronized across ExlHelper, DMM, VPI, ZIMA DVENC, and libmpr.so (MprLibCore::EncOpen .text immediates + .rodata) with live SMNU reconfiguration and byte-exact OFF restoration, verified in real-firmware Unicorn and full-system sony-a6400 QEMU."
 evidence = ["E0741"]
+
+[[claim]]
+id = "C19"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "On a second ILCE-6100 FW 1.00 body (different build from the E9101 dump), Mod Loader v2's a6100 view hooks, PLT stubs, V1 anchor and libtestcmd.so shim cave match, but the 7th-tab rect slots moved +0x30 (slot 6 at +0x8039b4/+0x803a34) and the libObj.so Event::Event, EventManager::push, g_pEvtMgr, its GOT slot and the RW segment moved; the existing a6100 build's guard refuses there (rect prefix, -14) before any write, while its core has no check before the libObj calls."
+evidence = ["E9109"]
+
+[[claim]]
+id = "C20"
+entities = ["mod.open-gate-32"]
+status = "verified-offline"
+text = "Open Gate was ported to one ILCE-6100 FW 1.00 body (--target ilce_6100): all 98 sites located (91 by the fail-closed site mapper, 4 by disassembly or spacing, 3 rt_t14 rows through the boot caller's GOT loads found with headless Ghidra), and the real-firmware Unicorn case passes against that body's own av-cam.bin and libmpr.so, with a negative control (the ILCE-6400A mod fails on the same files). Details: mods/open_gate/PORT_NOTES_ILCE6100.md."
+evidence = ["E9108"]
 
 [[frontier]]
 id = "F01"
