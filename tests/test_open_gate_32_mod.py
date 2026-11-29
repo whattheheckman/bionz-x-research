@@ -282,6 +282,84 @@ COORDS_6400A = TargetCoords(
     mpr_res_conv_fn_off=0x00870668,
 )
 
+# ILCE-6100 FW 1.00, one body (E9108: av-cam.bin 865f104d..., libmpr.so fed70e6c...). Mod sites come from
+# mods/open_gate/PORT_NOTES_ILCE6100.md (identical to the TARGET_ILCE6100 blocks of open_gate.c). The firmware
+# function entries were located with a masked instruction pattern (bl displacements and PC-relative ldr offsets
+# wildcarded, one match each); va_imager_singleton_fn and va_drive_key_lookup_fn through the call graph of
+# matched functions (19 and 2 agreeing call sites) and confirmed instruction by instruction.
+COORDS_6100 = TargetCoords(
+    target_id="ilce_6100",
+    oril_data_va=0x644D3380,
+    oril_data_sz=0x000CEE64,
+    pa_sel24_4k=0x038FB23C,
+    pa_sel24_hd=0x038FB264,
+    pa_sel25_4k=0x038FB342,
+    pa_sel25_hd=0x038FB396,
+    pa_sel30_4k=0x03D3C23C,
+    pa_sel30_hd=0x03D3C250,
+    pa_exl_main=0x0375F516,
+    pa_exl_sub=0x03CD0A5C,
+    pa_buf_bne=0x03C9D2A0,
+    pa_t10_ntsc=0x03E13574,
+    pa_t10_pal=0x03E1373C,
+    pa_rt_t14_m10=0x041E4FA0,
+    pa_reglist_r1_al=0x0452D3C6,
+    pa_reglist_r10_al=0x0452D47A,
+    pa_reglist_r11_al=0x0452D48E,
+    pa_reglist_r12_al=0x0452D4A2,
+    pa_reglist_r13_al=0x0452D4B6,
+    pa_fe6_base=0x03E02B0C,
+    pa_fe9_base=0x03E03ACC,
+    pa_m16_vact=0x03E130E4,
+    pa_m17_vact=0x03E13130,
+    pa_rcv_base=0x03E073B8,
+    pa_t16_ntsc=0x03E13604,
+    pa_t17_ntsc=0x03E1361C,
+    pa_t16_pal=0x03E137CC,
+    pa_t17_pal=0x03E137E4,
+    pa_rt_t14_m16=0x041E5270,
+    pa_rt_t14_m17=0x041E52E8,
+    pa_sele_crash=0x038F8C68,
+    pa_dmm_0=0x03DDF614,
+    pa_dmm_1=0x03DDF6BC,
+    pa_dmm_2=0x03DDF764,
+    pa_vpi_0=0x03DDFB38,
+    pa_vpi_1=0x045247AC,
+    pa_vpi_2=0x045510B8,
+    venc_4k_pas=(
+        0x03E2466C, 0x03E246CC, 0x03E2484C, 0x03E248B0, 0x03E24914, 0x03E24978, 0x03E249DC,
+        0x03E24A40, 0x03E256C0, 0x03E25724, 0x03E25788, 0x03E257EC, 0x03E25850, 0x03E258B4,
+    ),
+    venc_hd_pas=(
+        0x03E2472C, 0x03E2478C, 0x03E24AA4, 0x03E24B08, 0x03E24B6C, 0x03E24BD0, 0x03E24C34,
+        0x03E24C98, 0x03E24CFC, 0x03E24D60, 0x03E24DC4, 0x03E24E28, 0x03E24E8C, 0x03E24EF0,
+        0x03E24F54, 0x03E24FB8, 0x03E2501C, 0x03E25080, 0x03E250E4, 0x03E25148, 0x03E251AC,
+        0x03E25210, 0x03E25274, 0x03E252D8, 0x03E2533C, 0x03E253A0, 0x03E25404, 0x03E25918,
+    ),
+    mpr_encopen_hd_off=0x0087F6DA,
+    mpr_encopen_4k_off=0x0087F6E6,
+    mpr_4k_u32_offs=(0x00A40C3C, 0x00A40C4C, 0x00A40C5C, 0x00A40C6C, 0x00A40C7C, 0x00A6B9A0),
+    mpr_4k_u16_offs=(0x007D7450, 0x007D8CE8, 0x008FB0A8, 0x00A6BBEC),
+    mpr_hd_u32_offs=(0x00A40D1C, 0x00A40D3C, 0x00A40D5C, 0x00A40D6C, 0x00A40D7C, 0x00A6B904),
+    mpr_hd_u16_offs=(0x007D8CE4, 0x008FB0A4, 0x00A6BB2C),
+    va_sel24_fn=0x638FB19C,
+    va_sel25_fn=0x638FB270,
+    va_sel30_fn=0x63D3C1E8,
+    va_imager_singleton_fn=0x6378D4B4,
+    va_is_supported_fn=0x63CDDD10,
+    va_drive_key_lookup_fn=0x63CDDF94,
+    va_drive_keys=0x63E1318C,
+    va_stripe_chk_fn=0x637559EC,
+    va_fe_sel_fn=0x63762F50,
+    va_fe_rec4=0x63E0208C,
+    va_exl_sub_fn=0x63CD0A56,
+    va_buf_sel_fn=0x63C9D296,
+    va_reglist_apply_fn=0x6378E8F0,
+    mpr_res_conv_fn_off=0x0087F6AC,
+)
+A6100_AVCAM_SHA256 = "865f104d4f0e88830e29eae75874d635573694ca096f5616bb9e69858010bc54"
+A6100_LIBMPR_SHA256 = "fed70e6c7c81fdbeea3dbb3dee9329acf17a129d860e8e12f716317678027711"
+
 
 def _unpack_mod(mod_bytes: bytes) -> Tuple[bytes, int, int, int, int]:
     magic, ver, flags, _name, code_sz, _fnv, bss_sz, on_off, off_off, hooks = (
@@ -1144,6 +1222,36 @@ class TestOpenGateRealFirmwareUnicorn(unittest.TestCase):
             mpr_bytes=mpr_path.read_bytes(),
             mod_path=PROJECT_ROOT / "mods/ilce_6400a/OpenGate32.mod",
             coords=COORDS_6400A,
+        )
+
+    def test_real_ilce_6100_100_firmware_e2e(self) -> None:
+        """ILCE-6100 FW 1.00 (E9108 pull) with a local --target ilce_6100 build.
+
+        Assumption: rt_t14 is seeded with the same boot-time values as the ILCE-6400A case; this body's
+        real boot values are not known (they exist only at run time).
+        """
+        pull_dirs = sorted((PROJECT_ROOT / "artifacts/hardware").glob("ilce-6100-1.00-port-pull-*"))
+        pull = next(
+            (
+                d for d in pull_dirs
+                if (d / "system__av-cam.bin").is_file()
+                and hashlib.sha256((d / "system__av-cam.bin").read_bytes()).hexdigest() == A6100_AVCAM_SHA256
+            ),
+            None,
+        )
+        env_mod = os.environ.get("A6100_OPEN_GATE_MOD")
+        builds = sorted((PROJECT_ROOT / "artifacts/mods").glob("open_gate-ilce_6100-*/OpenGate32.mod"))
+        mod_path = Path(env_mod) if env_mod else (builds[-1] if builds else None)
+        if pull is None or mod_path is None or not mod_path.is_file():
+            self.skipTest("ILCE-6100 pulled av-cam.bin/libmpr.so or a local ilce_6100 OpenGate32.mod not present")
+        mpr_bytes = (pull / "usr__lib__libmpr.so").read_bytes()
+        self.assertEqual(hashlib.sha256(mpr_bytes).hexdigest(), A6100_LIBMPR_SHA256)
+        self._run_real_firmware_e2e(
+            avcam_path=pull / "system__av-cam.bin",
+            avcam_sha=A6100_AVCAM_SHA256,
+            mpr_bytes=mpr_bytes,
+            mod_path=mod_path,
+            coords=COORDS_6100,
         )
 
 

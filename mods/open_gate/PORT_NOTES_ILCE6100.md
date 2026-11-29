@@ -2,8 +2,9 @@
 
 **Status: in progress, not buildable for this body yet.** All 98 address sites are located on the
 target: 95 with stock bytes equal to the source, and the three runtime `rt_t14` rows through their boot
-caller's GOT loads (section 3). `--target ilce_6100` builds (section 3); there is no Unicorn run
-against this body's files and no QEMU run yet. Nothing here has run on a camera.
+caller's GOT loads (section 3). `--target ilce_6100` builds, and the Unicorn real-firmware case passes
+against this body's own `av-cam.bin` and `libmpr.so` (section 3). No QEMU run yet. Nothing here has run on
+a camera.
 
 ## 1. Identity
 
@@ -173,8 +174,23 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
   submenu check of `mods/open_gate/test_mod_v2_unicorn.py`; each build contains only its own target's
   `ORIL`/`rt_t14`/register-list constants. The `ilce_6400` and `ilce_6400a` builds stay bit-identical to
   the shipped `.mod` files. The A6100 `.mod` files are not shipped.
-- **Unicorn:** not run against this body. `tests/test_open_gate_32_mod.py` has no A6100 real-firmware case
-  yet; its synthetic and 6400A cases still pass.
+- **Unicorn:** `tests/test_open_gate_32_mod.py::TestOpenGateRealFirmwareUnicorn::test_real_ilce_6100_100_firmware_e2e`
+  passes. It loads this body's pulled `av-cam.bin` and `libmpr.so` (hash-checked), the newest local
+  `--target ilce_6100` `OpenGate32.mod` (override with `A6100_OPEN_GATE_MOD`), and runs the mod together
+  with Sony's own functions from this build: the 24p/25p/30p mode-select functions, the drive-key lookup,
+  the stripe check, FE select, `ExlHelper`, the buffer select, the register-list apply and
+  `MprLibCore::EncOpen`'s converter, then checks the patched results and a bit-for-bit restore on OFF.
+  Two functions are intercepted by the harness rather than run (as in the ILCE-6400A case): the imager
+  singleton returns a stand-in object, and `is_supported` is answered from this build's drive-key table. The
+  test's extra firmware addresses (`COORDS_6100.va_*`, `mpr_res_conv_fn_off`) were found with the masked
+  instruction pattern (one match each, and each shift equals the shift of a mapped site inside the same
+  code), except `va_imager_singleton_fn` `0x6378D4B4` and `va_drive_key_lookup_fn` `0x63CDDF94`, which were
+  found through the call graph of matched functions (19 and 2 agreeing call sites) and confirmed instruction
+  by instruction. Assumption: `rt_t14` is seeded with the ILCE-6400A case's boot values, because this body's
+  real ones exist only at run time.
+  Negative control: the same case with the ILCE-6400A `OpenGate32.mod` fails (the mode-select functions
+  keep the stock drive keys 7/5/5 for HD instead of `0x44`), so the pass depends on the ILCE-6100 build.
+  Full suite run: 6 passed, 1 skipped (ILCE-6400 2.00 files not staged locally).
 - **QEMU:** not run. `sony-a6100` needs raw partition images of this build, which do not exist (E9108).
   The public ILCE-6100A 1.01 updater boots on `sony-a6100` (E9107) but is a different build.
 - **Tables the camera builds at run time:** the three `rt_t14` rows (`PA_RT_T14_M10/M16/M17`) live in
@@ -224,7 +240,7 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
 ## 5. What is not checked
 
 - `rt_t14`: that the row stride and per-mode index are unchanged (inferred from the unchanged table distances), and this body's boot-time values.
-- Unicorn execution of the mod's code paths against these files; a build of the mod for this body.
+- Unicorn with this body's real `rt_t14` boot values (seeded with ILCE-6400A values instead); the Sensor-only build (`OpenGateSensor.mod`) in the real-firmware case.
 - That each located site has the same meaning (beyond equal stock bytes and, for the register list,
   equal descriptors).
 - Mod Loader v2 hooks for this body's `viewUnified2.so`.
