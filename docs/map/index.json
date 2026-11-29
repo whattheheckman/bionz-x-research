@@ -46,7 +46,7 @@
     "mods": {
       "title": "Mod Loader and firmware mods",
       "doc": "docs/map/mods.md",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-11-29",
       "evidence_span": "see record index"
     },
     "native-debugger": {
@@ -1166,7 +1166,8 @@
         "C10",
         "C17",
         "C18",
-        "C19"
+        "C19",
+        "C21"
       ],
       "inactive_claims": []
     },
@@ -11494,6 +11495,15 @@
         "status": "verified-offline"
       }
     ],
+    "E9110": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C21",
+        "file": "9110-a6100-mod-loader-runtime-build-selection.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9201": [
       {
         "area": "firmware-dumps",
@@ -14011,6 +14021,9 @@
       "native-debugger"
     ],
     "9109-a6100-mod-loader-layout-recheck-second-body.md": [
+      "mods"
+    ],
+    "9110-a6100-mod-loader-runtime-build-selection.md": [
       "mods"
     ],
     "9201-a6700-camera-partition-capture-via-jiritsu.md": [

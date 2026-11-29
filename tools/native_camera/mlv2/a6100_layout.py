@@ -247,3 +247,111 @@ def verify_cave(libtestcmd: bytes) -> dict:
 
 def from_file(path: Path) -> dict:
     return verify(Path(path).read_bytes())
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Second known ILCE-6100 FW 1.00 build (E9109): another body reporting the same firmware version. Everything above
+# describes the E9101 dump build and is unchanged. This body's view hooks, PLT stubs, V1 anchor and shim cave are at
+# the same offsets; the 7th-tab rect tables sit 0x30 later and the libObj.so event items moved. The C sources handle
+# both builds at run time (mlv2_guard.c: rect prefix fallback; core.c: a6100_libobj_refs() byte checks); these
+# tables are the offline record of the second build, pinned to its own hashes.
+E9109_BUILD = dict(
+    viewunified2_sha256='6fc9461a07832c3ea1e62f1590f47f406042a89f653e33feed592c01dd61077d',
+    libobj_sha256='44b48bb148b9f528733b1916ec389e217cfd6987a241aabf1b0e34ddd46e90f2',
+    testcmd_sha256='e763f30bcc5c832ae6bd148a929434be9a93d0f5f22816d6ff1b9d501c553d3b',
+    testcmd_size=0x2790,
+    im_elf_sha256='866729eb0bc1e6f5aba04d8bf8e45491985afe89a078ccb106a1ce2476865225',
+    rect_tables={
+        'rect_tbl1_slot6': dict(offset=0x8039b4, prefix_off=0x803984),
+        'rect_tbl2_slot6': dict(offset=0x803a34, prefix_off=0x803a04),
+    },
+    libobj_events={
+        'event_new': dict(kind='plt', offset=0xfd974, symbol='_Znwj'),
+        'event_ctor': dict(kind='func', offset=0x840fed, symbol='_ZN5EventC1Emhh',
+                           signal='b50446416000af027243721420'),
+        'event_push': dict(kind='func', offset=0x842599, symbol='_ZN12EventManager4pushEP5Eventb',
+                           signal='e9f04184b0044602af08460d461646ff'),
+        'event_mgr': dict(kind='object', offset=0x1425c60, symbol='g_pEvtMgr', signal=None),
+    },
+    got_reloc=dict(got=0x1371f34, r_info=0x93915),
+    libobj_segment=dict(p_vaddr=0x12fe5b0, p_offset=0x12f65b0, gap=0x8000),
+)
+# ARM PLT entry of operator new in both builds: add ip, pc, #..; add ip, ip, #..; ldr pc, [ip, #..]!
+PLT_ENTRY_MASKS = ((0xfffff000, 0xe28fc000), (0xfffff000, 0xe28cc000), (0xfffff000, 0xe5bcf000))
+
+
+def identify(viewunified2: bytes) -> str:
+    """Return 'e9101' or 'e9109' for a known ILCE-6100 FW 1.00 viewUnified2.so, else raise."""
+    actual = sha256(viewunified2)
+    if actual == VIEWUNIFIED2_SHA256:
+        return 'e9101'
+    if actual == E9109_BUILD['viewunified2_sha256']:
+        return 'e9109'
+    raise LayoutMismatch(f'viewUnified2 SHA-256 {actual} is neither known ILCE-6100 FW 1.00 build')
+
+
+def _hits(image: bytes, needle: bytes) -> list[int]:
+    out, pos = [], 0
+    while (i := image.find(needle, pos)) >= 0:
+        out.append(i)
+        pos = i + 1
+    return out
+
+
+def verify_e9109(image: bytes) -> dict:
+    """Resolve the loader's viewUnified2.so items on the E9109 build, or raise."""
+    if sha256(image) != E9109_BUILD['viewunified2_sha256']:
+        raise LayoutMismatch('viewUnified2.so is not the E9109 build')
+    out = {}
+    for name, row in HOOKS.items():   # same offsets and bytes as the E9101 dump build
+        if _hits(image, bytes.fromhex(row['signal'])) != [row['a6100']] or \
+                image[row['a6100']:row['a6100'] + row['replay']] != bytes.fromhex(row['original']):
+            raise LayoutMismatch(f'{name}: not at +{row["a6100"]:#x} on the E9109 build')
+        out[name] = dict(offset=row['a6100'], replay=row['replay'])
+    for name, row in CONSTANTS.items():
+        if image[row['a6100']:row['a6100'] + 4] != PLT_STUB_PREFIX:
+            raise LayoutMismatch(f'{name}: +{row["a6100"]:#x} is not a PLT stub on the E9109 build')
+        out[name] = dict(offset=row['a6100'], symbol=row['symbol'], kind='plt')
+    tables = E9109_BUILD['rect_tables']
+    if _hits(image, RECT_PREFIX) != [t['prefix_off'] for t in tables.values()]:
+        raise LayoutMismatch('rect_prefix: not at the E9109 positions')
+    for name, row in tables.items():
+        if image[row['offset']:row['offset'] + 8] != b'\x00' * 8:
+            raise LayoutMismatch(f'{name}: +{row["offset"]:#x} is not 8 zero bytes')
+        out[name] = dict(offset=row['offset'], prefix_off=row['prefix_off'], patch=RECT_PATCH)
+    out['v1_anchor'] = dict(offset=V1_ANCHOR['a6100'], size=V1_ANCHOR['size'], page_end=V1_ANCHOR['page_end'])
+    return out
+
+
+def verify_libobj_e9109(image: bytes) -> dict:
+    """Resolve the four event references on the E9109 libObj.so build, or raise."""
+    if sha256(image) != E9109_BUILD['libobj_sha256']:
+        raise LayoutMismatch('libObj.so is not the E9109 build')
+    out = {}
+    for name, row in E9109_BUILD['libobj_events'].items():
+        off = row['offset']
+        if row['kind'] == 'plt':
+            words = struct.unpack_from('<3I', image, off)
+            if any((w & m) != v for w, (m, v) in zip(words, PLT_ENTRY_MASKS)):
+                raise LayoutMismatch(f'{name}: +{off:#x} is not an ARM PLT entry')
+        elif row['signal'] is not None:
+            signal = bytes.fromhex(row['signal'])
+            if image[off:off + len(signal)] != signal or image.count(signal) != 1:
+                raise LayoutMismatch(f'{name}: signal not unique at +{off:#x}')
+        out[name] = dict(offset=off, symbol=row['symbol'], kind=row['kind'])
+    rel = E9109_BUILD['got_reloc']
+    if image.count(struct.pack('<II', rel['got'], rel['r_info'])) != 1:
+        raise LayoutMismatch('event_mgr: g_pEvtMgr GOT relocation not found once')
+    return out
+
+
+def verify_cave_e9109(libtestcmd: bytes) -> dict:
+    """The shim window on the E9109 libtestcmd.so: past EOF, inside the RX last page, at least 2048 bytes."""
+    if hashlib.sha256(libtestcmd).hexdigest() != E9109_BUILD['testcmd_sha256'] or \
+            len(libtestcmd) != E9109_BUILD['testcmd_size']:
+        raise LayoutMismatch('libtestcmd.so is not the E9109 build')
+    start, size = CAVE['offset'], CAVE['size']
+    page_end = (start + 0x1000 - 1) & ~0xfff
+    if start < len(libtestcmd) or page_end - start < size:
+        raise LayoutMismatch('cave does not fit on the E9109 build')
+    return dict(start=start, size=size, page_end=page_end, zero_from=len(libtestcmd))

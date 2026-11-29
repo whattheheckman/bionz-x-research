@@ -8,12 +8,13 @@ title = "Mod Loader and firmware mods"
 scope = """
 Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, and the external ZV-E10 adapted menu."""
 evidence_span = "see record index"
-reviewed = "2026-11-27"
+reviewed = "2026-11-29"
 records = [
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
   "E9109",
+  "E9110",
   "0680-photonbin-6mp-and-mlv2-nested-submenus.md",
   "0681-ilce-6400a-standalone-sd-boot-and-exfat-reader.md",
   "E0688",
@@ -207,7 +208,7 @@ evidence = ["E0741"]
 id = "C19"
 entities = ["mod.loader-v2"]
 status = "verified-offline"
-text = "On a second ILCE-6100 FW 1.00 body (different build from the E9101 dump), Mod Loader v2's a6100 view hooks, PLT stubs, V1 anchor and libtestcmd.so shim cave match, but the 7th-tab rect slots moved +0x30 (slot 6 at +0x8039b4/+0x803a34) and the libObj.so Event::Event, EventManager::push, g_pEvtMgr, its GOT slot and the RW segment moved; the existing a6100 build's guard refuses there (rect prefix, -14) before any write, while its core has no check before the libObj calls."
+text = "On a second ILCE-6100 FW 1.00 body (different build from the E9101 dump), Mod Loader v2's a6100 view hooks, PLT stubs, V1 anchor and libtestcmd.so shim cave match, but the 7th-tab rect slots moved +0x30 (slot 6 at +0x8039b4/+0x803a34) and the libObj.so Event::Event, EventManager::push, g_pEvtMgr, its GOT slot and the RW segment moved; the a6100 build of that time (before E9110) refused there in its guard (rect prefix, -14) before any write, while its core had no check before the libObj calls."
 evidence = ["E9109"]
 
 [[claim]]
@@ -216,6 +217,13 @@ entities = ["mod.open-gate-32"]
 status = "verified-offline"
 text = "Open Gate was ported to one ILCE-6100 FW 1.00 body (--target ilce_6100): all 98 sites located (91 by the fail-closed site mapper, 4 by disassembly or spacing, 3 rt_t14 rows through the boot caller's GOT loads found with headless Ghidra), and the real-firmware Unicorn case passes against that body's own av-cam.bin and libmpr.so, with a negative control (the ILCE-6400A mod fails on the same files). Details: mods/open_gate/PORT_NOTES_ILCE6100.md."
 evidence = ["E9108"]
+
+[[claim]]
+id = "C21"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "Mod Loader v2's a6100 target selects between the two known ILCE-6100 FW 1.00 builds at run time: the guard uses the E9109 rect slots (+0x8039b4/+0x803a34) only when the 48-byte tab prefix precedes them and the slots are stock, else -14 before any write; post_menu_key() calls operator new, Event::Event and EventManager::push only after PLT-mask and 13/12-byte signature checks at one build's addresses, else calls nothing. Host ptrace guard tests and Unicorn core tests pass (including the real E9109 libObj.so); ILCE-6400 and ILCE-6400A loader outputs are byte-identical to before. Not run on a camera or in QEMU."
+evidence = ["E9110"]
 
 [[frontier]]
 id = "F01"

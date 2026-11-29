@@ -21,11 +21,30 @@
 static uint32_t vb, tb;
 #define SHIM_ADDR (0x05662800u + tb)
 #define SHIM_CAP 2048u
+#ifdef MLV2_TARGET_A6100
+/* ILCE-6100 FW 1.00 layouts (E9109): hooks at the same offsets in both known builds; the 7th-tab rect
+ * tables: slots at +0x803984/+0x803a04 (prefixes 48 B before) in the E9101 dump build, slots at +0x8039b4/+0x803a34
+ * (prefixes at +0x803984/+0x803a04, i.e. tab 0 sits at the other build's slot address) in the E9109 build.
+ * Extra modes: a6100_e9101, a6100_e9109, a6100_none (no tab prefix anywhere). dump prints both candidate
+ * slot pairs, so a test sees that the other build's slot (a live tab rect in E9109) is left untouched. */
+#define HOOK_SET_ROOT (0x155e6000u + 0x5acc0cu + vb)
+#define HOOK_REFRESH (0x155e6000u + 0x5ad038u + vb)
+#define HOOK_OPEN_ITEM (0x155e6000u + 0x5ad5fcu + vb)
+#define RECT1 (0x155e6000u + 0x803984u + vb)
+#define RECT2 (0x155e6000u + 0x803a04u + vb)
+#define RECT1_ALT (0x155e6000u + 0x8039b4u + vb)
+#define RECT2_ALT (0x155e6000u + 0x803a34u + vb)
+static const unsigned char tab_prefix[48] = {
+    0x11, 0x00, 0x00, 0x00, 0x5b, 0x00, 0x42, 0x00, 0x67, 0x00, 0x00, 0x00, 0x5b, 0x00, 0x42, 0x00,
+    0xbd, 0x00, 0x00, 0x00, 0x5b, 0x00, 0x42, 0x00, 0x13, 0x01, 0x00, 0x00, 0x5b, 0x00, 0x42, 0x00,
+    0x69, 0x01, 0x00, 0x00, 0x5b, 0x00, 0x42, 0x00, 0xbf, 0x01, 0x00, 0x00, 0x5b, 0x00, 0x42, 0x00};
+#else
 #define HOOK_SET_ROOT (0x15b91654u + vb)
 #define HOOK_REFRESH (0x15b91a80u + vb)
 #define HOOK_OPEN_ITEM (0x15b92044u + vb)
 #define RECT1 (0x15de8a04u + vb)
 #define RECT2 (0x15de8a84u + vb)
+#endif
 
 static const unsigned char o_sr[16] = {0x04, 0x46, 0x00, 0xaf, 0x51, 0xb1, 0x00, 0xf5, 0xc2, 0x33, 0x03, 0xf5, 0x2b, 0x73, 0x19, 0x60};
 static const unsigned char o_rf[16] = {0x2d, 0xe9, 0xf0, 0x4f, 0x9b, 0xb0, 0x06, 0xaf, 0x04, 0x46, 0x07, 0xf1, 0x20, 0x00, 0x4f, 0xf0};
@@ -87,6 +106,20 @@ int main(int argc, char **argv) {
     }
     if (!strcmp(m, "cavedirty")) ((unsigned char *)(uintptr_t)SHIM_ADDR)[100] = 0x5a;
     if (!strcmp(m, "unknown")) ((unsigned char *)(uintptr_t)HOOK_REFRESH)[3] ^= 0xff;
+#ifdef MLV2_TARGET_A6100
+    if (!strcmp(m, "a6100_e9101")) {          /* slots at RECT1/RECT2, zero; prefixes just before them */
+        memcpy((void *)(uintptr_t)(RECT1 - 48u), tab_prefix, 48);
+        memcpy((void *)(uintptr_t)(RECT2 - 48u), tab_prefix, 48);
+    } else if (!strcmp(m, "a6100_e9109")) {   /* tab 0 starts at RECT1/RECT2; slots at RECT*_ALT, zero */
+        memcpy((void *)(uintptr_t)(RECT1_ALT - 48u), tab_prefix, 48);
+        memcpy((void *)(uintptr_t)(RECT2_ALT - 48u), tab_prefix, 48);
+    } else if (!strcmp(m, "a6100_none")) {    /* non-zero bytes at every candidate slot, no prefix */
+        memset((void *)(uintptr_t)RECT1, 0x11, 8);
+        memset((void *)(uintptr_t)RECT2, 0x11, 8);
+        memset((void *)(uintptr_t)RECT1_ALT, 0x11, 8);
+        memset((void *)(uintptr_t)RECT2_ALT, 0x11, 8);
+    }
+#endif
     pthread_t t;
     for (int i = 0; i < 3; i++) pthread_create(&t, NULL, idle, NULL);
     printf("READY %d\n", getpid());
@@ -100,6 +133,10 @@ int main(int argc, char **argv) {
             hex(HOOK_OPEN_ITEM, 12);
             hex(RECT1, 8);
             hex(RECT2, 8);
+#ifdef MLV2_TARGET_A6100
+            hex(RECT1_ALT, 8);
+            hex(RECT2_ALT, 8);
+#endif
             printf("END\n");
             fflush(stdout);
         } else if (!strncmp(line, "quit", 4)) {

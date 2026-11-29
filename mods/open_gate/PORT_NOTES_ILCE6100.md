@@ -233,9 +233,11 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
 - **HD mode-select sites:** same instructions; the following `bl` displacements differ.
 - **Sensor:** the register values for these 13 rows equal the ILCE-6400A's. Whether the A6100 sensor
   accepts the patched values (6K tier) is unknown, as it already is on the 6400 (E0721-E0728).
-- **Loader:** Mod Loader v2 has an `a6100` target (`tools/native_camera/mlv2/build_wsl.sh`, E9103), derived
-  from the E9101 dump, not from this body's `viewUnified2.so` (`6fc9461a...`). Its hook sites must be
-  re-checked against this body before use.
+- **Loader:** Mod Loader v2's `a6100` target (`tools/native_camera/mlv2/build_wsl.sh`, E9103) was derived
+  from the E9101 dump. Re-checked against this body in E9109: the hooks, PLT stubs and shim cave match; the
+  rect slots and the `libObj.so` event items moved. Since E9110 the same `a6100` build chooses between the two
+  builds at run time (guard rect-prefix fallback; core byte checks before the `libObj` calls) and refuses
+  anything else. Offline tests only; not run on this body.
 
 ## 5. What is not checked
 
@@ -243,7 +245,7 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
 - Unicorn with this body's real `rt_t14` boot values (seeded with ILCE-6400A values instead); the Sensor-only build (`OpenGateSensor.mod`) in the real-firmware case.
 - That each located site has the same meaning (beyond equal stock bytes and, for the register list,
   equal descriptors).
-- Mod Loader v2 hooks for this body's `viewUnified2.so`.
+- Mod Loader v2 on this body in QEMU or on the camera (E9110 checks are host `ptrace` and Unicorn only).
 - Any QEMU or camera run.
 
 ## 6. First physical run

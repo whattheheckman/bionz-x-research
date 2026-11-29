@@ -806,10 +806,43 @@ static const char *state_text_top(const Mod *m) {
 #define REF_EV_CTOR      0x060bc938u
 #define REF_EVMGR_PUSH   0x067f8c49u
 #elif defined(MLV2_TARGET_A6100)
-#define REF_EVMGR_DIRECT (REF_LIBOBJ_BASE + 0x1425c70u)
-#define REF_OP_NEW       (REF_LIBOBJ_BASE + 0x000fd974u)
-#define REF_EV_CTOR      (REF_LIBOBJ_BASE + 0x00840f7du)
-#define REF_EVMGR_PUSH   (REF_LIBOBJ_BASE + 0x00842529u)
+/* Two ILCE-6100 FW 1.00 libObj.so builds are known (E9101 dump build, E9109 second body). The functions are
+ * the same instructions at different offsets, so a fixed table could call into the middle of the wrong
+ * function. a6100_libobj_refs() checks the bytes at each candidate before anything is called. */
+typedef struct { uint32_t evmgr, op_new, ev_ctor, push; } A6100LibObjRefs;
+static const A6100LibObjRefs A6100_LIBOBJ_BUILDS[2] = {
+    { REF_LIBOBJ_BASE + 0x1425c70u, REF_LIBOBJ_BASE + 0x000fd974u,     /* E9101 dump build */
+      REF_LIBOBJ_BASE + 0x00840f7du, REF_LIBOBJ_BASE + 0x00842529u },
+    { REF_LIBOBJ_BASE + 0x1425c60u, REF_LIBOBJ_BASE + 0x000fd974u,     /* E9109 build */
+      REF_LIBOBJ_BASE + 0x00840fedu, REF_LIBOBJ_BASE + 0x00842599u },
+};
+/* Bytes from each Thumb entry address (odd, so the first byte is skipped): Event::Event and
+ * EventManager::push, identical in both builds (a6100_layout.LIBOBJ_EVENTS signals). */
+static const uint8_t A6100_EV_CTOR_SIG[13] = {
+    0xb5, 0x04, 0x46, 0x41, 0x60, 0x00, 0xaf, 0x02, 0x72, 0x43, 0x72, 0x14, 0x20};
+static const uint8_t A6100_EV_PUSH_SIG[12] = {
+    0xe9, 0xf0, 0x41, 0x84, 0xb0, 0x04, 0x46, 0x02, 0xaf, 0x08, 0x46, 0x0d};
+static int bytes_eq(uint32_t addr, const uint8_t *sig, uint32_t n) {
+    for (uint32_t i = 0; i < n; i++)
+        if (*(volatile const uint8_t *)(addr + i) != sig[i]) return 0;
+    return 1;
+}
+/* operator new's ARM PLT entry: add ip, pc, #..; add ip, ip, #..; ldr pc, [ip, #..]! */
+static int plt_entry_ok(uint32_t addr) {
+    return (*(volatile const uint32_t *)(addr) & 0xfffff000u) == 0xe28fc000u &&
+           (*(volatile const uint32_t *)(addr + 4u) & 0xfffff000u) == 0xe28cc000u &&
+           (*(volatile const uint32_t *)(addr + 8u) & 0xfffff000u) == 0xe5bcf000u;
+}
+static const A6100LibObjRefs *a6100_libobj_refs(uint32_t b) {
+    for (uint32_t i = 0; i < 2u; i++) {
+        const A6100LibObjRefs *r = &A6100_LIBOBJ_BUILDS[i];
+        if (bytes_eq(r->ev_ctor + b, A6100_EV_CTOR_SIG, sizeof A6100_EV_CTOR_SIG) &&
+            bytes_eq(r->push + b, A6100_EV_PUSH_SIG, sizeof A6100_EV_PUSH_SIG) &&
+            plt_entry_ok(r->op_new + b))
+            return r;
+    }
+    return 0;
+}
 #else
 #define REF_EVMGR_SLOT   0x07089984u
 #define REF_OP_NEW       0x05e15974u
@@ -821,16 +854,20 @@ static int post_menu_key(void) {
     if (!core_libobj_ok) return 0;
     uint32_t b = core_libobj_bias;
 #ifdef MLV2_TARGET_A6100
-    uint32_t mgr = *(volatile uint32_t *)(REF_EVMGR_DIRECT + b);
+    const A6100LibObjRefs *r = a6100_libobj_refs(b);
+    if (!r) { ml_log("libobj_refused", b); return 0; }   /* neither known build: call nothing */
+    uint32_t mgr = *(volatile uint32_t *)(r->evmgr + b);
+    uint32_t op_new = r->op_new, ev_ctor = r->ev_ctor, ev_push = r->push;
 #else
     uint32_t slot = *(volatile uint32_t *)(REF_EVMGR_SLOT + b);
     uint32_t mgr = slot ? *(volatile uint32_t *)slot : 0u;
+    uint32_t op_new = REF_OP_NEW, ev_ctor = REF_EV_CTOR, ev_push = REF_EVMGR_PUSH;
 #endif
     if (!mgr) return 0;
-    void *ev = ((void *(*)(uint32_t))(REF_OP_NEW + b))(16u);
+    void *ev = ((void *(*)(uint32_t))(op_new + b))(16u);
     if (!ev) return 0;
-    ((void (*)(void *, uint32_t, uint8_t, uint8_t))(REF_EV_CTOR + b))(ev, KEY_MENU_EVENT, 4u, 1u);
-    ((void (*)(uint32_t, void *, uint32_t))(REF_EVMGR_PUSH + b))(mgr, ev, 1u);
+    ((void (*)(void *, uint32_t, uint8_t, uint8_t))(ev_ctor + b))(ev, KEY_MENU_EVENT, 4u, 1u);
+    ((void (*)(uint32_t, void *, uint32_t))(ev_push + b))(mgr, ev, 1u);
     return 1;
 }
 

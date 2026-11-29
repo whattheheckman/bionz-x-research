@@ -57,10 +57,15 @@
 #define HOOK_SET_ROOT         (REF_VIEW_BASE + 0x5acc0cu)
 #define HOOK_REFRESH          (REF_VIEW_BASE + 0x5ad038u)
 #define HOOK_OPEN_ITEM        (REF_VIEW_BASE + 0x5ad5fcu)
+/* Two ILCE-6100 FW 1.00 builds are known (E9101 dump build; E9109 second body). Their view hooks are at the
+ * same offsets, but the 7th-tab rect tables sit 0x30 apart. The primary pair is the E9101 dump build; the
+ * alternate pair (the "_FW200" names are the a6400 2.00 fallback mechanism, reused) is the E9109 build. The
+ * fallback below only takes the alternate when its 48-byte tab prefix and its slot bytes both match, so each
+ * build gets its own table and any other layout is refused (-14) before a write. */
 #define RECT_TBL1_SLOT6       (REF_VIEW_BASE + 0x803984u)
 #define RECT_TBL2_SLOT6       (REF_VIEW_BASE + 0x803a04u)
-#define RECT_TBL1_SLOT6_FW200 (REF_VIEW_BASE + 0x803984u)
-#define RECT_TBL2_SLOT6_FW200 (REF_VIEW_BASE + 0x803a04u)
+#define RECT_TBL1_SLOT6_FW200 (REF_VIEW_BASE + 0x8039b4u)
+#define RECT_TBL2_SLOT6_FW200 (REF_VIEW_BASE + 0x803a34u)
 #else
 #define HOOK_SET_ROOT         0x15b91654u
 #define HOOK_REFRESH          0x15b91a80u
