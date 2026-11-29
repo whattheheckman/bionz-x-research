@@ -2,8 +2,8 @@
 
 **Status: in progress, not buildable for this body yet.** All 98 address sites are located on the
 target: 95 with stock bytes equal to the source, and the three runtime `rt_t14` rows through their boot
-caller's GOT loads (section 3). There is no `ilce_6100` build target, Unicorn run or QEMU run yet.
-Nothing here has run on a camera.
+caller's GOT loads (section 3). `--target ilce_6100` builds (section 3); there is no Unicorn run
+against this body's files and no QEMU run yet. Nothing here has run on a camera.
 
 ## 1. Identity
 
@@ -163,8 +163,18 @@ these per-mode data tables. not checked: a cross-body scanner run for these site
 ## 3. What was run offline
 
 - **Site mapping:** as above. 91 sites by the mapper, 4 by hand, 3 through the boot caller's GOT loads.
-- **Unicorn:** not run for this body. There is no `ilce_6100` target in `mods/open_gate/build_wsl.sh`
-  (it accepts `ilce_6400|ilce_6400a`) and no A6100 case in `tests/test_open_gate_32_mod.py`.
+- **Build:** `bash mods/open_gate/build_wsl.sh <new-dir> --target ilce_6100` (alias `a6100`) compiles
+  `open_gate.c` with `-DTARGET_ILCE6100=1`. The `TARGET_ILCE6100` blocks in `open_gate.c` hold the 98
+  addresses of section 2 plus the `ORIL` header values of section 1; they were generated from the mapper
+  report, the manual resolutions and the GOT follow, refusing any constant left unmapped. First build
+  (GCC 15.2.0, root-free toolchain): `OpenGate32.mod` 9,780 B
+  `b5c346c64f12f2d19487a722d4bc63ba53f8dc36f797737cdc8a8c7ed4116cb2`, `OpenGateSensor.mod` 6,672 B
+  `8b97a0bd16998e53e6738f2937cf66c0b01b203bcdd90db5868b33e3cc68824d`. Both pass the SMOD v2 header and
+  submenu check of `mods/open_gate/test_mod_v2_unicorn.py`; each build contains only its own target's
+  `ORIL`/`rt_t14`/register-list constants. The `ilce_6400` and `ilce_6400a` builds stay bit-identical to
+  the shipped `.mod` files. The A6100 `.mod` files are not shipped.
+- **Unicorn:** not run against this body. `tests/test_open_gate_32_mod.py` has no A6100 real-firmware case
+  yet; its synthetic and 6400A cases still pass.
 - **QEMU:** not run. `sony-a6100` needs raw partition images of this build, which do not exist (E9108).
   The public ILCE-6100A 1.01 updater boots on `sony-a6100` (E9107) but is a different build.
 - **Tables the camera builds at run time:** the three `rt_t14` rows (`PA_RT_T14_M10/M16/M17`) live in

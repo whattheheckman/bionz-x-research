@@ -40,9 +40,14 @@ _ARRAY = re.compile(r"static const uint32_t (\w+)\[\d+\] = \{([^}]*)\};", re.S)
 
 
 def _ilce6400a_blocks(text: str) -> list[str]:
-    """Return the source text of every ``#ifdef TARGET_ILCE6400A`` ... ``#else`` block."""
+    """Return the source text of every ILCE-6400A block, up to its ``#else``.
+
+    Accepts ``#ifdef TARGET_ILCE6400A`` and the ``#elif defined(TARGET_ILCE6400A)`` form used once other
+    targets precede it.
+    """
     blocks = []
-    for match in re.finditer(r"#ifdef TARGET_ILCE6400A\n(.*?)\n#else", text, re.S):
+    pattern = r"(?:#ifdef TARGET_ILCE6400A|#elif defined\(TARGET_ILCE6400A\))\n(.*?)\n#else"
+    for match in re.finditer(pattern, text, re.S):
         blocks.append(match.group(1))
     return blocks
 

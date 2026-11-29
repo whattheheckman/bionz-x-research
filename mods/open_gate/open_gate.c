@@ -64,7 +64,55 @@
 #define MPR_MOV_1620_HW0    0xF240u
 #define MPR_MOV_1620_HW1    0x6354u
 
-#ifdef TARGET_ILCE6400A
+#if defined(TARGET_ILCE6100)
+/* ILCE-6100 FW 1.00 (one body, E9108): av-cam.bin 865f104d... (ORIL_BASE 0x635C6000) &
+ * libmpr.so fed70e6c...; every address from mods/open_gate/PORT_NOTES_ILCE6100.md */
+#define ORIL_DATA_VA_EXP    0x644D3380u
+#define ORIL_DATA_SZ_EXP    0x000CEE64u
+
+#define PA_SEL24_4K         0x038FB23Cu
+#define PA_SEL24_HD         0x038FB264u
+#define PA_SEL25_4K         0x038FB342u
+#define PA_SEL25_HD         0x038FB396u
+#define PA_SEL30_4K         0x03D3C23Cu
+#define PA_SEL30_HD         0x03D3C250u
+
+#define PA_EXL_MAIN         0x0375F516u
+#define PA_EXL_SUB          0x03CD0A5Cu
+#define PA_BUF_BNE          0x03C9D2A0u
+
+#define PA_T10_NTSC         0x03E13574u
+#define PA_T10_PAL          0x03E1373Cu
+#define PA_RT_T14_M10       0x041E4FA0u
+
+#define PA_REGLIST_R1_AL    0x0452D3C6u
+#define PA_REGLIST_R10_AL   0x0452D47Au
+#define PA_REGLIST_R11_AL   0x0452D48Eu
+#define PA_REGLIST_R12_AL   0x0452D4A2u
+#define PA_REGLIST_R13_AL   0x0452D4B6u
+#define PA_FE6_BASE         0x03E02B0Cu
+#define PA_FE9_BASE         0x03E03ACCu
+#define PA_M16_VACT         0x03E130E4u
+#define PA_M17_VACT         0x03E13130u
+#define PA_RCV_BASE         0x03E073B8u
+#define PA_T16_NTSC         0x03E13604u
+#define PA_T17_NTSC         0x03E1361Cu
+#define PA_T16_PAL          0x03E137CCu
+#define PA_T17_PAL          0x03E137E4u
+#define PA_RT_T14_M16       0x041E5270u
+#define PA_RT_T14_M17       0x041E52E8u
+#define PA_SELE_CRASH       0x038F8C68u
+
+#define PA_DMM_0            0x03DDF614u
+#define PA_DMM_1            0x03DDF6BCu
+#define PA_DMM_2            0x03DDF764u
+#define PA_VPI_0            0x03DDFB38u
+#define PA_VPI_1            0x045247ACu
+#define PA_VPI_2            0x045510B8u
+
+#define MPR_ENCOPEN_HD_OFF  0x0087F6DAu
+#define MPR_ENCOPEN_4K_OFF  0x0087F6E6u
+#elif defined(TARGET_ILCE6400A)
 /* ILCE-6400A 1.01 av-cam.bin (3029a174..., ORIL_BASE 0x635C6000) & libmpr.so */
 #define ORIL_DATA_VA_EXP    0x644F5B80u
 #define ORIL_DATA_SZ_EXP    0x000D079Cu
@@ -533,7 +581,30 @@ static const u32_site_t AVCAM_HD_U32_SITES[9] = {
     { PA_VPI_1 + 0x1Cu,            1920u, 1620u },
 };
 
-#ifdef TARGET_ILCE6400A
+#if defined(TARGET_ILCE6100)
+static const uint32_t VENC_4K_PAS[14] = {
+    0x03E2466Cu, 0x03E246CCu, 0x03E2484Cu, 0x03E248B0u, 0x03E24914u, 0x03E24978u, 0x03E249DCu,
+    0x03E24A40u, 0x03E256C0u, 0x03E25724u, 0x03E25788u, 0x03E257ECu, 0x03E25850u, 0x03E258B4u,
+};
+static const uint32_t VENC_HD_PAS[28] = {
+    0x03E2472Cu, 0x03E2478Cu, 0x03E24AA4u, 0x03E24B08u, 0x03E24B6Cu, 0x03E24BD0u, 0x03E24C34u,
+    0x03E24C98u, 0x03E24CFCu, 0x03E24D60u, 0x03E24DC4u, 0x03E24E28u, 0x03E24E8Cu, 0x03E24EF0u,
+    0x03E24F54u, 0x03E24FB8u, 0x03E2501Cu, 0x03E25080u, 0x03E250E4u, 0x03E25148u, 0x03E251ACu,
+    0x03E25210u, 0x03E25274u, 0x03E252D8u, 0x03E2533Cu, 0x03E253A0u, 0x03E25404u, 0x03E25918u,
+};
+static const uint32_t MPR_4K_U32_OFFS[6] = {
+    0x00A40C3Cu, 0x00A40C4Cu, 0x00A40C5Cu, 0x00A40C6Cu, 0x00A40C7Cu, 0x00A6B9A0u,
+};
+static const uint32_t MPR_4K_U16_OFFS[4] = {
+    0x007D7450u, 0x007D8CE8u, 0x008FB0A8u, 0x00A6BBECu,
+};
+static const uint32_t MPR_HD_U32_OFFS[6] = {
+    0x00A40D1Cu, 0x00A40D3Cu, 0x00A40D5Cu, 0x00A40D6Cu, 0x00A40D7Cu, 0x00A6B904u,
+};
+static const uint32_t MPR_HD_U16_OFFS[3] = {
+    0x007D8CE4u, 0x008FB0A4u, 0x00A6BB2Cu,
+};
+#elif defined(TARGET_ILCE6400A)
 static const uint32_t VENC_4K_PAS[14] = {
     0x03E3959Cu, 0x03E395FCu, 0x03E3977Cu, 0x03E397E0u, 0x03E39844u, 0x03E398A8u, 0x03E3990Cu,
     0x03E39970u, 0x03E3A5F0u, 0x03E3A654u, 0x03E3A6B8u, 0x03E3A71Cu, 0x03E3A780u, 0x03E3A7E4u,
