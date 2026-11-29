@@ -47,7 +47,15 @@ LOADER_PATHS = (
     '/usr/lib/libtestcmd.so',    # 6100A: 10,128 B
     '/usr/bin/im.elf',           # 6100A: 23,240 B
 )
-PULL_SETS = {'port': PULL_PATHS, 'loader': LOADER_PATHS}
+# Third fixed allowlist: the Jiritsu service libraries, to qualify a Jiritsu RAM-chunk partition reader for
+# this body offline (E0554/E0643 route). nflasha15 holds them in /lib, mounted at /usr (E0406 on the 6400 2.00).
+JIRITSU_PATHS = (
+    '/usr/kmod/usb_extcmd.ko',   # control: 14,808 B
+    '/usr/lib/libWlanAdjust.so', # 6100A: 55,996 B (Jiritsu adjust handler; error 130 if absent)
+    '/usr/lib/libJiritsu.so',    # 6100A: 166,664 B
+    '/usr/lib/libsencore.so',    # 6100A: 346,252 B
+)
+PULL_SETS = {'port': PULL_PATHS, 'loader': LOADER_PATHS, 'jiritsu': JIRITSU_PATHS}
 ABSENT_MARKER = 'Senser file control error 130'
 
 
@@ -66,12 +74,11 @@ def register_libusb1_backend() -> str:
 
     Without this, pyusb on this host falls back to libusb-win32's libusb0.dll, whose 32 KiB bulk reads
     of a large FileControl reply failed with "A device attached to the system is not functioning".
+
+    Delegates to the shared helper so the installer and this puller select the same backend.
     """
-    import libusb_package
-    backend = libusb_package.get_libusb1_backend()
-    if backend is None:
-        raise RuntimeError('libusb-package could not load its libusb 1.0 DLL')
-    return type(backend).__module__
+    from tools.usb_backend import register_libusb1_backend as _register
+    return _register(required=True)
 
 
 def _local_name(remote: str) -> str:

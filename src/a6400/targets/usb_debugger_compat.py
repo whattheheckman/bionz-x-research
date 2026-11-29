@@ -155,6 +155,34 @@ USB_DEBUGGER_TARGETS: Mapping[str, DebuggerTargetSpec] = {
             "usb_extcmd.ko is metadata-only equivalent; info/ps/exec verified in normal MSC."
         ),
     ),
+    "ilce_6100": DebuggerTargetSpec(
+        target_id="ilce_6100",
+        model_name="ILCE-6100",
+        firmware_versions=("1.00",),
+        qualification="qualified_offline",
+        usb_extcmd_size=VERIFIED_USB_EXTCMD_SIZE,
+        usb_extcmd_normalized_sha256=VERIFIED_USB_EXTCMD_NORMALIZED_SHA256,
+        usb_extcmd_exact_sha256s=(
+            "901cc939ed5407ef93e02799abedb9f717189c34e733d56d935ec33b3483a23d",
+        ),
+        usb_extcmd_reference_paths=(
+            "artifacts/hardware/ilce_6100-1.00-pull/usb_extcmd.ko",
+            "artifacts/hardware/ilce-6100-1.00-pull/usb_extcmd.ko",
+        ),
+        libusbcmd_size=VERIFIED_LIBUSBCMD_UPDATER_SIZE,
+        libusbcmd_sha256=VERIFIED_LIBUSBCMD_UPDATER_SHA256,
+        notes=(
+            "Qualified offline from live ILCE-6100 FW 1.00 Senser reads (E9106 onboarding bundle, "
+            "re-read by the ilce-6100-1.00-pull set; both reads agree). usb_extcmd.ko is "
+            "metadata-only equivalent to the ILCE-6400 2.00 baseline and libusbcmd.so is "
+            "byte-identical to the official FW 2.00 updater build. Only the 15,996 B updater "
+            "variant is accepted: the 15,948 B camera build was not observed on this body. "
+            "Runtime is UNPROVEN: no debugger payload has been launched on an ILCE-6100, so "
+            "info/ps/exec in normal MSC is still the open boundary. /etc/ld.so.preload did not "
+            "exist before install (preload_existed=false), so a rollback must delete it rather "
+            "than restore bytes."
+        ),
+    ),
     "ilce_6400a": DebuggerTargetSpec(
         target_id="ilce_6400a",
         model_name="ILCE-6400A",

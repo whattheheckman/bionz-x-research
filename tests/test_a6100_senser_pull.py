@@ -99,6 +99,17 @@ class TestA6100SenserPull(unittest.TestCase):
         self.assertEqual(cam.writes, [])
         self.assertTrue(all(r["state"] == "pulled" for r in report["results"]))
 
+    def test_jiritsu_set_is_fixed_usr_reads_only(self):
+        self.assertEqual(pull.PULL_SETS["jiritsu"], pull.JIRITSU_PATHS)
+        self.assertEqual(pull.JIRITSU_PATHS[0], "/usr/kmod/usb_extcmd.ko")
+        self.assertTrue(all(p.startswith("/usr/") for p in pull.JIRITSU_PATHS))
+        files = {p: p.encode() for p in pull.JIRITSU_PATHS if p != "/usr/lib/libWlanAdjust.so"}
+        cam = FakeCamera(files, {"/usr/lib/libWlanAdjust.so": pull.ABSENT_MARKER})
+        report = pull.collect(pull.ReadOnlyCamera(cam), WORK, pull.JIRITSU_PATHS)
+        self.assertEqual(cam.reads, list(pull.JIRITSU_PATHS))
+        self.assertEqual(cam.writes, [])
+        self.assertEqual([r["state"] for r in report["results"]], ["pulled", "absent", "pulled", "pulled"])
+
 
 if __name__ == "__main__":
     unittest.main()

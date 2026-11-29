@@ -44,6 +44,7 @@ from src.a6400.targets.usb_debugger_compat import (  # noqa: E402
 )
 from tools.deploy_native_usb_debugger import (  # noqa: E402
     read_preload_safe,
+    require_install_opt_in,
     upload_and_verify_debugger,
 )
 from tools.research.elf_metadata_identity import normalize_elf_metadata  # noqa: E402
@@ -256,9 +257,14 @@ def run_setup(
     *,
     check_only: bool = False,
     skip_post_boot_test: bool = False,
+    allow_unverified: bool = False,
     root: Path = ROOT,
 ) -> int:
     ensure_pmca_on_path(root)
+    from tools.usb_backend import register_libusb1_backend
+    # Point pyusb at the bundled libusb 1.0 DLL before PMCA enumerates. Without this, pyusb falls
+    # back to libusb-win32's libusb0.dll on Windows, which cannot see WinUSB-bound cameras at all.
+    print(f'[0/4] USB backend: {register_libusb1_backend()}')
     from pmca.commands.usb import senserShellCommand
 
     print('[1/4] Detecting Sony camera in Mass Storage mode...')
@@ -305,6 +311,11 @@ def run_setup(
             outcome['branch'] = 'supported'
             if check_only:
                 print('[3/4] Read-only compatibility check PASSED (no files written).')
+                return
+            refusal = require_install_opt_in(spec, allow_unverified)
+            if refusal is not None:
+                outcome['branch'] = 'refused_unverified_target'
+                outcome['refusal'] = refusal
                 return
             dest = root / 'artifacts/hardware' / (
                 f'native-usb-debug-deploy-{spec.target_id}-'
@@ -356,6 +367,11 @@ def run_setup(
             )
         return 1
 
+    if outcome['branch'] == 'refused_unverified_target':
+        print('\n[REFUSED] No files were modified on your camera.')
+        print(f"          {outcome['refusal']}")
+        return 2
+
     if outcome['branch'] == 'onboarding':
         bundle_path = outcome['bundle_path']
         print('\n[RESULT] Camera is not yet qualified for automatic install.')
@@ -398,8 +414,20 @@ def main(argv=None) -> int:
         action='store_true',
         help='Skip interactive post-boot camera_debugger.py verification prompt.',
     )
+    parser.add_argument(
+        '--allow-unverified-target',
+        action='store_true',
+        help=(
+            'Permit installing on a registered target whose qualification is not "verified" '
+            '(the payloads have never been launched on that body).'
+        ),
+    )
     args = parser.parse_args(argv)
-    return run_setup(check_only=args.check_only, skip_post_boot_test=args.no_wait)
+    return run_setup(
+        check_only=args.check_only,
+        skip_post_boot_test=args.no_wait,
+        allow_unverified=args.allow_unverified_target,
+    )
 
 
 if __name__ == '__main__':

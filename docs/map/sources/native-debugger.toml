@@ -17,6 +17,7 @@ records = [
   "E0407:a-three",
   "E9106",
   "E9108",
+  "E9111",
 ]
 
 [[entity]]
@@ -146,9 +147,45 @@ evidence = ["E9106"]
 [[claim]]
 id = "C15"
 entities = ["tool.native-debugger"]
-status = "verified-offline"
+status = "retracted"
+superseded_by = "C17"
 text = "The ILCE-6100 usb_extcmd.ko normalizes to the verified ILCE-6400 2.00 baseline hash (exact SHA differs, metadata only) and its libusbcmd.so is byte-identical to the verified 6400 2.00 updater variant, so verify_camera_debugger_compatibility passes with an in-memory candidate spec. No ilce_6100 target is registered and no debugger is installed: the deploy paths do not gate on a spec's qualification level, and installing a persistent root USB server needs explicit owner approval."
 evidence = ["E9106"]
+
+[[claim]]
+id = "C16"
+entities = ["tool.native-debugger"]
+status = "verified-offline"
+text = "The ILCE-6100 usb_extcmd.ko normalizes to the verified ILCE-6400 2.00 baseline hash (exact SHA differs, metadata only) and its libusbcmd.so is byte-identical to the verified 6400 2.00 updater variant, so verify_camera_debugger_compatibility passes. The same two digests were produced by two independent reads of the body (E9106 onboarding bundle and the ilce-6100-1.00-pull set). This establishes the USB command ABI only, not that the debugger payloads execute on this body."
+evidence = ["E9106", "E9111"]
+
+[[claim]]
+id = "C17"
+entities = ["tool.native-debugger"]
+status = "verified-offline"
+text = "ILCE-6100 FW 1.00 is registered as the ilce_6100 Senser FileControl debugger target with qualification 'qualified_offline', accepting only the 15,996 B libusbcmd.so variant. Because registration alone would have enabled an automatic install, require_install_opt_in refuses to deploy on any target whose qualification is not 'verified' unless --allow-unverified-target is passed; the refusal writes nothing to the camera. A rollback (tools/rollback_native_usb_debugger.py) was written before any install: it clears /etc/ld.so.preload first, then deletes the two /setting payloads, reads back every step, and takes the pre-install preload state from the deploy receipt instead of guessing. (The install was later run and rolled back: see C20.)"
+evidence = ["E9111"]
+
+[[claim]]
+id = "C20"
+entities = ["tool.native-debugger"]
+status = "verified-physical"
+text = "The ilce_6100 debugger install was run on hardware with owner go-ahead and all three writes read back (manifest state deployed_and_verified: /setting/a6400_usb_debugd.elf 11,384 B, /setting/usb_debug_launcher.so 6,284 B, /etc/ld.so.preload created 31 B), confirming /setting is writable on this body. After a power cycle the daemon did not serve: camera_debugger info and usb-state both failed with SCSI Sense 0x5 0x20 0x0 (ILLEGAL REQUEST / INVALID COMMAND OPCODE), so feature 0x23 was never registered. The a6400 payloads do not bring the debugger up on an ILCE-6100 as-is; digest equality (C16) covers the USB command ABI only, not execution. The install was rolled back with tools/rollback_native_usb_debugger.py (manifest state completed, no verification_failed): ld.so.preload deleted first, then both /setting payloads, each confirmed by a follow-up error-130 read. No camera-side diagnosis was possible without the non-answering debugger, and the leading unconfirmed cause is a libc/ABI mismatch (A6100 libc still unreadable, C18). Stage C4 partition reads and QEMU sony-a6100 inputs stay blocked."
+evidence = ["E9111"]
+
+[[claim]]
+id = "C18"
+entities = ["tool.native-debugger"]
+status = "verified-physical"
+text = "Senser FileControl cannot supply the ILCE-6100 partition map: all six /proc reads returned 0 bytes with no error (procfs reports size 0 to a size-based read) and libc was absent at both tried paths. The 0-byte replies are present in the stored bundle itself, so they are the camera's answer rather than a local extraction artifact. The native debugger's camera-side open/pread and exec are therefore the only identified route to raw partition images for QEMU sony-a6100 inputs."
+evidence = ["E9106", "E9111"]
+
+[[claim]]
+id = "C19"
+entities = ["tool.native-debugger"]
+status = "verified-physical"
+text = "On this Windows host the ILCE-6100 is bound to WinUSB for both 054C:0D12 and 054C:0336, and pyusb's default backend selection finds no libusb-1.0 DLL and falls back to libusb0, which lists zero 054C devices. Priming pyusb's libusb1 backend with libusb_package's bundled libusb-1.0.dll (tools/usb_backend.py) makes 054C:0D12 enumerate as Sony/ILCE-6100 with interface class 0x08, subclass 0x06, protocol 0x50. No driver re-binding is needed, and per E9108 WinUSB is the correct binding for large Senser transfers."
+evidence = ["E9111"]
 
 [[hazard]]
 id = "H01"

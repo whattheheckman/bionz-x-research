@@ -67,7 +67,26 @@ def upload_and_verify_debugger(
     (destination / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
 
 
-def deploy(cam, spec: DebuggerTargetSpec, *, check_only: bool = False):
+def require_install_opt_in(spec: DebuggerTargetSpec, allow_unverified: bool) -> str | None:
+    """Return a refusal reason when installing on ``spec`` needs an explicit opt-in.
+
+    Matching the pinned driver digests proves the USB command ABI, not that the payloads run on
+    this body. A target whose ``qualification`` is not ``"verified"`` has never had the debugger
+    launched on it, so an install there is a new experiment and must be opted into per run rather
+    than happening automatically because the body was registered.
+    """
+    if spec.qualification == "verified" or allow_unverified:
+        return None
+    return (
+        f'{spec.model_name} is registered with qualification "{spec.qualification}", not '
+        '"verified": the debugger payloads have never been launched on this body. Re-run with '
+        '--allow-unverified-target to accept that, after reading the rollback in '
+        'tools/rollback_native_usb_debugger.py.'
+    )
+
+
+def deploy(cam, spec: DebuggerTargetSpec, *, check_only: bool = False,
+           allow_unverified: bool = False):
     if spec.bootstrap_mode != 'senser_ff01':
         raise RuntimeError(
             f'{spec.model_name} uses bootstrap {spec.bootstrap_mode}; '
@@ -119,6 +138,15 @@ def deploy(cam, spec: DebuggerTargetSpec, *, check_only: bool = False):
         print(destination)
         return
 
+    refusal = require_install_opt_in(spec, allow_unverified)
+    if refusal is not None:
+        manifest['state'] = 'stopped_unverified_target_without_opt_in'
+        manifest['refusal'] = refusal
+        (destination / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+        print(destination)
+        raise RuntimeError(refusal)
+    manifest['unverified_target_opt_in'] = allow_unverified and spec.qualification != 'verified'
+
     upload_and_verify_debugger(cam, spec, previous, destination, manifest)
     print('Uploaded and verified; native USB registration/runtime permissions still need testing.')
     print(destination)
@@ -137,6 +165,14 @@ def main(argv=None):
         action='store_true',
         help='Read-only pull and compatibility check without writing to /setting or /etc/ld.so.preload.',
     )
+    parser.add_argument(
+        '--allow-unverified-target',
+        action='store_true',
+        help=(
+            'Permit installing on a target whose qualification is not "verified" (the payloads '
+            'have never been launched on that body). Required for such targets.'
+        ),
+    )
     args = parser.parse_args(argv)
     spec = get_debugger_target(args.target)
     if spec.bootstrap_mode != 'senser_ff01':
@@ -146,11 +182,19 @@ def main(argv=None):
             'for the local ILCE-6400A image.'
         )
         return 2
+    # Locate the pinned Sony-PMCA-RE checkout (this repo keeps it in .cache/, not ./Sony-PMCA-RE)
+    # and point pyusb at the bundled libusb 1.0 DLL before PMCA enumerates, so a WinUSB-bound
+    # camera is visible instead of silently enumerating as zero devices.
+    from tools.setup_usb_debugger import ensure_pmca_on_path  # noqa: PLC0415 (breaks import cycle)
+    from tools.usb_backend import register_libusb1_backend  # noqa: PLC0415
+    ensure_pmca_on_path(ROOT)
+    print(f'USB backend: {register_libusb1_backend()}')
     from pmca.commands.usb import senserShellCommand  # noqa: E402
     state = {'completed': False}
 
     def run(cam):
-        deploy(cam, spec, check_only=args.check_only)
+        deploy(cam, spec, check_only=args.check_only,
+               allow_unverified=args.allow_unverified_target)
         state['completed'] = True
 
     senserShellCommand(driverName='libusb', complete=run)

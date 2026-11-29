@@ -10,6 +10,7 @@ from src.a6400.targets.usb_debugger_compat import (
     find_debugger_target_by_model,
     get_debugger_target,
 )
+from tools.deploy_native_usb_debugger import require_install_opt_in
 from tools.research.onboard_debugger_bundle import inspect_and_unpack_bundle
 from tools.setup_usb_debugger import (
     build_onboarding_bundle,
@@ -109,6 +110,75 @@ class TestSetupUsbDebugger(unittest.TestCase):
             unpacked = inspect_and_unpack_bundle(zip_path, root=tmp_root)
             self.assertTrue(unpacked["baseline_compatible"])
             self.assertIn('target_id="ilce_9999"', unpacked["spec_snippet"])
+
+    def test_verified_targets_install_without_an_extra_opt_in(self):
+        for target in ("ilce_6400", "ilce_7c", "zv_e10"):
+            spec = get_debugger_target(target)
+            self.assertEqual(spec.qualification, "verified")
+            self.assertIsNone(require_install_opt_in(spec, allow_unverified=False), target)
+
+    def test_unverified_target_needs_an_explicit_opt_in(self):
+        """Registering the A6100 must not by itself enable an automatic install (E9106)."""
+        spec = get_debugger_target("ilce_6100")
+        refusal = require_install_opt_in(spec, allow_unverified=False)
+        self.assertIsNotNone(refusal)
+        self.assertIn("qualified_offline", refusal)
+        self.assertIn("--allow-unverified-target", refusal)
+        self.assertIsNone(require_install_opt_in(spec, allow_unverified=True))
+
+    def test_run_setup_refuses_unverified_target_without_writing_to_camera(self):
+        import io
+        import types
+        from contextlib import redirect_stdout
+        from unittest import mock
+        from tools import setup_usb_debugger
+
+        pull = ROOT / "artifacts/hardware/ilce_6100-1.00-pull"
+        if not (pull / "usb_extcmd.ko").is_file() or not (pull / "libusbcmd.so").is_file():
+            self.skipTest("ILCE-6100 1.00 pull fixtures not present")
+        cam = _FakeSenserCam(
+            {
+                "/usr/kmod/usb_extcmd.ko": (pull / "usb_extcmd.ko").read_bytes(),
+                "/usr/lib/libusbcmd.so": (pull / "libusbcmd.so").read_bytes(),
+            }
+        )
+
+        fake_usb_mod = types.SimpleNamespace(
+            senserShellCommand=lambda **kw: kw["complete"](cam)
+        )
+        fake_pmca = types.SimpleNamespace(commands=types.SimpleNamespace(usb=fake_usb_mod))
+        buf = io.StringIO()
+        with (
+            mock.patch.object(setup_usb_debugger, "ensure_pmca_on_path", return_value=Path(".")),
+            mock.patch.object(
+                setup_usb_debugger,
+                "detect_msc_camera",
+                return_value={
+                    "model_name": "ILCE-6100",
+                    "model_code": "0032851510",
+                    "firmware_version": "1.00",
+                },
+            ),
+            mock.patch.object(setup_usb_debugger, "ensure_payload_binaries", return_value={}),
+            # run_setup imports this lazily from tools.usb_backend, so patch it at the source.
+            mock.patch("tools.usb_backend.register_libusb1_backend", return_value="fake"),
+            mock.patch.dict(
+                "sys.modules",
+                {
+                    "pmca": fake_pmca,
+                    "pmca.commands": fake_pmca.commands,
+                    "pmca.commands.usb": fake_usb_mod,
+                },
+            ),
+            redirect_stdout(buf),
+        ):
+            rc = setup_usb_debugger.run_setup(skip_post_boot_test=True)
+
+        out = buf.getvalue()
+        self.assertEqual(rc, 2, out)
+        self.assertIn("[REFUSED]", out)
+        self.assertIn("No files were modified on your camera", out)
+        self.assertEqual(cam.writes, [], "A refused install must not write to the camera")
 
     def test_run_setup_fails_cleanly_when_senser_times_out(self):
         import io

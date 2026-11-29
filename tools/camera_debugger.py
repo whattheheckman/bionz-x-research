@@ -358,8 +358,24 @@ def _ensure_pmca_path():
         if (candidate / 'pmca' / 'usb' / 'sony.py').is_file() and (candidate / 'config.py').is_file():
             if str(candidate) not in sys.path:
                 sys.path.insert(0, str(candidate))
+            _prime_usb_backend()
             return candidate
     return None
+
+
+def _prime_usb_backend():
+    """Point pyusb at the bundled libusb 1.0 DLL before PMCA enumerates.
+
+    A camera bound to WinUSB is invisible both to PMCA's native Windows-MSC driver (which needs a
+    USBSTOR drive letter) and to pyusb's default libusb0 fallback, so without this the client
+    reports no camera at all. Best effort: if the DLL is unavailable, pyusb keeps its default
+    search order, which is correct for a libusb-win32-bound or non-Windows host.
+    """
+    try:
+        from tools.usb_backend import register_libusb1_backend
+        register_libusb1_backend(required=False)
+    except Exception:  # never let backend selection break an otherwise working transport
+        pass
 
 
 @contextlib.contextmanager
