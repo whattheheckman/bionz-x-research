@@ -1284,7 +1284,8 @@
         "C17",
         "C20",
         "C18",
-        "C19"
+        "C19",
+        "C21"
       ],
       "inactive_claims": [
         "C15"
@@ -11561,6 +11562,15 @@
         "status": "verified-physical"
       }
     ],
+    "E9112": [
+      {
+        "area": "native-debugger",
+        "kind": "claim",
+        "id": "C21",
+        "file": "9112-a6100-debugger-route-comparison-and-no-powercycle.md",
+        "status": "verified-offline"
+      }
+    ],
     "E9201": [
       {
         "area": "firmware-dumps",
@@ -14084,6 +14094,9 @@
       "mods"
     ],
     "9111-a6100-native-debugger-install-procedure.md": [
+      "native-debugger"
+    ],
+    "9112-a6100-debugger-route-comparison-and-no-powercycle.md": [
       "native-debugger"
     ],
     "9201-a6700-camera-partition-capture-via-jiritsu.md": [

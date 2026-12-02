@@ -18,6 +18,7 @@ records = [
   "E9106",
   "E9108",
   "E9111",
+  "E9112",
 ]
 
 [[entity]]
@@ -186,6 +187,13 @@ entities = ["tool.native-debugger"]
 status = "verified-physical"
 text = "On this Windows host the ILCE-6100 is bound to WinUSB for both 054C:0D12 and 054C:0336, and pyusb's default backend selection finds no libusb-1.0 DLL and falls back to libusb0, which lists zero 054C devices. Priming pyusb's libusb1 backend with libusb_package's bundled libusb-1.0.dll (tools/usb_backend.py) makes 054C:0D12 enumerate as Sony/ILCE-6100 with interface class 0x08, subclass 0x06, protocol 0x50. No driver re-binding is needed, and per E9108 WinUSB is the correct binding for large Senser transfers."
 evidence = ["E9111"]
+
+[[claim]]
+id = "C21"
+entities = ["tool.native-debugger"]
+status = "verified-offline"
+text = "The native-debugger first-install bootstrap only starts the daemon via /etc/ld.so.preload, which the dynamic linker reads at a process's next execve, so a reboot is the required trigger and re-running the E9111 install without the power cycle cannot work (it is strictly worse: nothing would attempt to launch the daemon). E9111's reboot already failed to register feature 0x23, so the power cycle was not the cause. The camera_debugger.py client is identical for every body, so a Japanese ILCE-6100 on which it works has a daemon that registers feature 0x23; the difference is the on-camera daemon/launch, not the client or the setup onboarding branch. The Jiritsu SET_FILE2 dlopen route runs an uploaded .so in im.elf immediately with no ld.so.preload and no reboot, sidestepping both E9111 failure hypotheses."
+evidence = ["E9112"]
 
 [[hazard]]
 id = "H01"
